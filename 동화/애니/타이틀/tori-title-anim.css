@@ -1,0 +1,100 @@
+/* 토리와 친구들 — 타이틀 애니 자산 (재사용 모듈) */
+.tti-root {
+  --tti-loop: 6.4s;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 663 / 270;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tti-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.tti-part { position: absolute; }
+
+.tti-o-slot {
+  left: 1.960784%;
+  top: 62.592593%;
+  width: 17.948718%;
+  height: 25.185185%;
+  /* 모프 캔버스가 ㅌ·ㄹ 위로 넘치지 않게 구멍 박스 안에서만 그림 */
+  overflow: hidden;
+  z-index: 2;
+}
+
+.tti-o-morph {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.tti-gems {
+  left: 33.333333%;
+  top: 20.370370%;
+  width: 15.535445%;
+  height: 15.925926%;
+  z-index: 3;
+}
+
+.tti-spark {
+  position: absolute;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 240, 180, 0.55) 32%,
+    transparent 70%
+  );
+  opacity: 0;
+  animation: tti-twinkle 2s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+.tti-spark.s1 { left: 4%; top: 42%; animation-delay: 0s; }
+.tti-spark.s2 { left: 36%; top: 6%; width: 34%; animation-delay: 0.45s; }
+.tti-spark.s3 { left: 70%; top: 42%; animation-delay: 0.9s; }
+
+@keyframes tti-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.55); }
+  35% { opacity: 0.95; transform: scale(1.2); }
+  55% { opacity: 0.3; transform: scale(0.85); }
+}
+
+.tti-yoni {
+  left: 59.276018%;
+  top: 62.592593%;
+  width: 15.233786%;
+  height: 27.037037%;
+  overflow: visible;
+  object-fit: fill;
+  transform-origin: 35% 50%;
+  z-index: 2;
+  animation: tti-yoni-cycle var(--tti-loop) ease-in-out infinite;
+}
+
+@keyframes tti-yoni-cycle {
+  0%, 38% { transform: rotate(0deg) scale(1) translate(0, 0); }
+  42% { transform: rotate(-4deg) scale(1.03, 1.02) translate(-1%, 1%); }
+  48% { transform: rotate(3deg) scale(0.98, 1.01) translate(1%, -1%); }
+  54% { transform: rotate(-1.5deg) scale(1.01) translate(0, 0); }
+  58%, 100% { transform: rotate(0deg) scale(1) translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tti-spark,
+  .tti-yoni {
+    animation: none !important;
+  }
+}

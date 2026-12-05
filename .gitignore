@@ -1,0 +1,14 @@
+# Cursor / local
+.cursor/
+.grok/
+*.log
+Thumbs.db
+Desktop.ini
+
+# QA / temp previews (not needed for deploy)
+동화/애니/표지/assets/qa_*
+동화/애니/표지/assets/preview_*
+동화/애니/표지/rebuild_title_assets.ps1
+
+# OS
+.DS_Store

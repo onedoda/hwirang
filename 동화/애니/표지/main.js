@@ -428,11 +428,43 @@
     wrap.addEventListener("pointercancel", () => { tracking = false; });
   }
 
+  /** 모바일에서 dvh/CSS 변수 붕괴 시 프레임이 0이 되는 것 방지 */
+  function ensurePhoneFrame() {
+    const phone = document.getElementById("cover");
+    if (!phone) return;
+
+    const apply = () => {
+      const r = phone.getBoundingClientRect();
+      if (r.width >= 80 && r.height >= 120) return;
+      const vv = window.visualViewport;
+      const vw = (vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 360;
+      const vh = (vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 640;
+      const w = Math.min(vw, (vh * 9) / 16);
+      const h = Math.min(vh, (vw * 16) / 9);
+      phone.style.width = `${Math.max(w, 1)}px`;
+      phone.style.height = `${Math.max(h, 1)}px`;
+    };
+
+    apply();
+    requestAnimationFrame(apply);
+    window.addEventListener("resize", apply);
+    window.addEventListener("orientationchange", () => setTimeout(apply, 50));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", apply);
+      window.visualViewport.addEventListener("scroll", apply);
+    }
+  }
+
   function init() {
-    if (window.ToriTitleAnim) {
-      ToriTitleAnim.mount("#titleMount", { assetBase: "../타이틀/assets/" });
-    } else {
-      console.error("ToriTitleAnim module missing");
+    ensurePhoneFrame();
+    try {
+      if (window.ToriTitleAnim) {
+        ToriTitleAnim.mount("#titleMount", { assetBase: "../타이틀/assets/" });
+      } else {
+        console.error("ToriTitleAnim module missing");
+      }
+    } catch (err) {
+      console.error("title mount failed", err);
     }
     const sfx = createSfx();
     setupBgSwipe(sfx);

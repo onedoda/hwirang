@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>토리와 친구들 — 표지</title>
+  <link rel="stylesheet" href="./title/tori-title-anim.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="phone" id="cover">
+    <div class="layer bg-wrap" id="bgWrap">
+      <img class="bg bg-layer is-active" id="bgA" src="./assets/cover_bg_only.jpg" alt="" draggable="false" />
+      <img class="bg bg-layer" id="bgB" src="./assets/cover_bg_sunset.jpg" alt="" draggable="false" />
+      <div class="clouds" id="bgClouds"></div>
+      <div class="bg-hint" aria-hidden="true">← 배경 넘기기 →</div>
+    </div>
+
+    <img class="char banguli" id="charBanguli" data-char="banguli" src="./assets/layer_banguli.png" alt="방울이" draggable="false" />
+    <img class="char tori" id="charTori" data-char="tori" src="./assets/layer_tori.png" alt="토리" draggable="false" />
+    <img class="char yoni" id="charYoni" data-char="yoni" src="./assets/layer_yoni.png" alt="요니" draggable="false" />
+
+    <div class="title-stage" id="titleMount"></div>
+  </main>
+  <script src="./title/tori-title-anim.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>

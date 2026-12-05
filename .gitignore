@@ -9,6 +9,12 @@ Desktop.ini
 동화/애니/표지/assets/qa_*
 동화/애니/표지/assets/preview_*
 동화/애니/표지/rebuild_title_assets.ps1
+web/assets/qa_*
+web/assets/preview_*
 
 # OS
 .DS_Store
+.vercel
+
+.env
+.env.*

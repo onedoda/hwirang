@@ -4,9 +4,10 @@
 
 ## 웹 미리보기
 
-- **배포용(영문 경로)**: [`web/`](./web/) ← Vercel 루트
+- **배포 주소**: https://hwirang.vercel.app/
 - 작업용 원본: [`동화/애니/표지/`](./동화/애니/표지/), [`동화/애니/타이틀/`](./동화/애니/타이틀/)
+- 배포 자산: [`web/`](./web/) (CSS/JS/이미지). `/web/` 로 접속하면 `/` 로 이동합니다.
 
 ## Vercel
 
-GitHub 저장소 `onedoda/hwirang`를 Vercel에 Import하면 `/` → `web/index.html` 로 연결됩니다.
+GitHub 저장소 `onedoda/hwirang`를 Vercel에 Import하면 루트(`/`)에서 표지가 열립니다.

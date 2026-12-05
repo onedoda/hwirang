@@ -2,14 +2,32 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>토리와 친구들</title>
-  <script>
-    location.replace("./web/");
-  </script>
-  <meta http-equiv="refresh" content="0; url=./web/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>토리와 친구들 — 표지</title>
+  <link rel="stylesheet" href="./web/title/tori-title-anim.css?v=m4" />
+  <link rel="stylesheet" href="./web/styles.css?v=m4" />
 </head>
 <body>
-  <p><a href="./web/">토리와 친구들 — 표지 열기</a></p>
+  <main class="phone" id="cover">
+    <div class="layer bg-wrap" id="bgWrap">
+      <img class="bg bg-layer is-active" id="bgA" src="./web/assets/cover_bg_only.jpg" alt="" draggable="false" />
+      <img class="bg bg-layer" id="bgB" src="./web/assets/cover_bg_sunset.jpg" alt="" draggable="false" />
+      <div class="clouds" id="bgClouds"></div>
+      <div class="bg-hint" aria-hidden="true">← 배경 넘기기 →</div>
+    </div>
+
+    <img class="char banguli" id="charBanguli" data-char="banguli" src="./web/assets/layer_banguli.png" alt="방울이" draggable="false" />
+    <img class="char tori" id="charTori" data-char="tori" src="./web/assets/layer_tori.png" alt="토리" draggable="false" />
+    <img class="char yoni" id="charYoni" data-char="yoni" src="./web/assets/layer_yoni.png" alt="요니" draggable="false" />
+
+    <div class="title-stage" id="titleMount"></div>
+  </main>
+  <script src="./web/title/tori-title-anim.js?v=m4"></script>
+  <script src="./web/main.js?v=m4"></script>
 </body>
 </html>

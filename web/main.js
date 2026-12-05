@@ -332,10 +332,21 @@
   }
 
   const BG_KEY = "tori-cover-bg-v1";
+  function resolveAssetUrl(file) {
+    const scripts = document.getElementsByTagName("script");
+    for (let i = scripts.length - 1; i >= 0; i--) {
+      const src = scripts[i].src || "";
+      if (/main\.js(\?|$)/.test(src)) {
+        return src.replace(/main\.js(\?.*)?$/, "assets/" + file.replace(/^\.\//, ""));
+      }
+    }
+    return "./assets/" + file.replace(/^\.\/assets\//, "").replace(/^\.\//, "");
+  }
+
   const BACKGROUNDS = [
-    { id: "meadow", src: "./assets/cover_bg_only.jpg" },
-    { id: "sunset", src: "./assets/cover_bg_sunset.jpg" },
-    { id: "forest", src: "./assets/cover_bg_forest.jpg?v=ginkgo1" },
+    { id: "meadow", src: resolveAssetUrl("cover_bg_only.jpg") },
+    { id: "sunset", src: resolveAssetUrl("cover_bg_sunset.jpg") },
+    { id: "forest", src: resolveAssetUrl("cover_bg_forest.jpg") + "?v=ginkgo1" },
   ];
 
   function setupBgSwipe(sfx) {
@@ -455,11 +466,22 @@
     }
   }
 
+  function resolveTitleAssetBase() {
+    const scripts = document.getElementsByTagName("script");
+    for (let i = scripts.length - 1; i >= 0; i--) {
+      const src = scripts[i].src || "";
+      if (/main\.js(\?|$)/.test(src)) {
+        return src.replace(/main\.js(\?.*)?$/, "title/assets/");
+      }
+    }
+    return "./title/assets/";
+  }
+
   function init() {
     ensurePhoneFrame();
     try {
       if (window.ToriTitleAnim) {
-        ToriTitleAnim.mount("#titleMount", { assetBase: "./title/assets/" });
+        ToriTitleAnim.mount("#titleMount", { assetBase: resolveTitleAssetBase() });
       } else {
         console.error("ToriTitleAnim module missing");
       }

@@ -24,37 +24,90 @@
   const phone = document.getElementById("intro");
   if (!phone) return;
 
-  /** 메뉴·카드 탭 인지용 짧은 햅틱 (Android 등) */
-  function tapHaptic(ms) {
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-        navigator.vibrate(ms == null ? 12 : ms);
+  /**
+   * 메뉴 탭 피드백.
+   * Android: 45ms 진동 (짧은 값은 OEM이 무시). iOS: vibrate 없음 → 짧은 틱 소리.
+   */
+  function createTapFeedback() {
+    let lastAt = 0;
+    let audioCtx = null;
+
+    function vibratePulse() {
+      try {
+        const vibrate = navigator.vibrate || navigator.webkitVibrate;
+        if (typeof vibrate !== "function") return false;
+        vibrate.call(navigator, 0);
+        return !!vibrate.call(navigator, 45);
+      } catch (_) {
+        return false;
       }
-    } catch (_) { /* ignore */ }
+    }
+
+    function tickAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") {
+          const p = audioCtx.resume();
+          if (p && typeof p.then === "function") {
+            p.catch(() => { /* ignore */ });
+          }
+        }
+        const t0 = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(240, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.04, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.035);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.045);
+      } catch (_) { /* ignore */ }
+    }
+
+    function fire() {
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      if (now - lastAt < 50) return;
+      lastAt = now;
+      const vibrated = vibratePulse();
+      if (!vibrated) tickAudio();
+    }
+
+    return { fire };
   }
 
-  function bindPressFeedback(el) {
+  function bindPressFeedback(el, tap) {
     if (!el) return;
     if (el.disabled || el.getAttribute("aria-disabled") === "true" || el.classList.contains("is-disabled")) {
       return;
     }
-    const down = () => { el.classList.add("is-pressed"); };
+    const down = () => {
+      el.classList.add("is-pressed");
+      if (tap) tap.fire();
+    };
     const up = () => { el.classList.remove("is-pressed"); };
+    el.addEventListener("touchstart", down, { passive: true });
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     el.addEventListener("pointerleave", up);
     el.addEventListener("lostpointercapture", up);
+    el.addEventListener("touchend", up, { passive: true });
+    el.addEventListener("touchcancel", up, { passive: true });
   }
 
   function bindMenuHaptics(root) {
+    const tap = createTapFeedback();
     const nodes = root.querySelectorAll(
       "a.hub-card, a.back-link, .friend-nav a, a.cover-btn, button.cover-btn:not(:disabled)"
     );
     nodes.forEach((el) => {
       if (el.getAttribute("aria-disabled") === "true" || el.classList.contains("is-disabled")) return;
-      bindPressFeedback(el);
-      el.addEventListener("pointerdown", () => tapHaptic(12), { passive: true });
+      bindPressFeedback(el, tap);
     });
   }
 

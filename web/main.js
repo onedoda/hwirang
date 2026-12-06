@@ -38,6 +38,7 @@
       owl() {},
       autumnWind() {},
       birdSong() {},
+      uiTap() {},
     };
     if (!AudioCtx) return noop;
 
@@ -542,6 +543,14 @@
       owl() { playOwl(); },
       autumnWind() { playAutumnWind(); },
       birdSong() { playBirdSong(); },
+      uiTap() {
+        // iOS 등 진동 API 없을 때 탭 인지용 아주 짧은 틱
+        whenReady(() => {
+          const t0 = ctx.currentTime;
+          softNoise(0.028, 0.035, t0, 1100, 0.9);
+          tone(240, 0.03, "triangle", 0.035, t0);
+        });
+      },
     };
   }
 
@@ -650,7 +659,7 @@
     return "./assets/" + file.replace(/^\.\/assets\//, "").replace(/^\.\//, "");
   }
 
-  const V = "m209";
+  const V = "m221";
   /* 계절=은행잎, 낮밤=햇님/달님. 스와이프 배경전환 없음 */
   const SEASONS = {
     meadow: {
@@ -666,6 +675,21 @@
       ground: resolveAssetUrl("layer_forest_ground.png") + "?v=" + V,
     },
   };
+
+  function warmImage(url) {
+    if (!url) return;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  }
+
+  function scheduleIdle(fn, timeout) {
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(() => fn(), { timeout: timeout || 2500 });
+      return;
+    }
+    setTimeout(fn, timeout || 1200);
+  }
 
   /**
    * 세계 상태:
@@ -683,6 +707,29 @@
     let season = "meadow";
     let night = 0;
     let lastSeason = "";
+    const warmed = Object.create(null);
+
+    function ensureNightSky(cfg, force) {
+      const url = cfg.nightSky;
+      if (!url) return;
+      if (!force && night <= 0.02 && !bgNight.getAttribute("src")) return;
+      if (bgNight.getAttribute("src") === url) return;
+      bgNight.src = url;
+      warmed[url] = true;
+    }
+
+    function prefetchDeferred() {
+      const meadowNight = SEASONS.meadow.nightSky;
+      const forest = SEASONS.forest;
+      [meadowNight, forest.daySky, forest.nightSky, forest.ground].forEach((url) => {
+        if (warmed[url]) return;
+        warmed[url] = true;
+        warmImage(url);
+      });
+      if (!bgNight.getAttribute("src")) {
+        bgNight.src = meadowNight;
+      }
+    }
 
     function bgIdFor(seasonId, nightAmt) {
       if (seasonId === "forest") return nightAmt >= 0.5 ? "forest-night" : "forest";
@@ -695,10 +742,13 @@
 
       if (lastSeason !== cfg.id) {
         bgDay.src = cfg.daySky;
-        bgNight.src = cfg.nightSky;
         if (horizonFront) horizonFront.src = cfg.ground;
         lastSeason = cfg.id;
       }
+
+      // 밤하늘은 필요할 때만(또는 idle prefetch) 채움 — 첫 페인트 절약
+      if (n > 0.02 || cfg.id === "forest") ensureNightSky(cfg, true);
+      else ensureNightSky(cfg, false);
 
       phone.style.setProperty("--night", String(n));
       wrap.style.setProperty("--night", String(n));
@@ -788,6 +838,7 @@
     }
 
     applyWorld();
+    scheduleIdle(prefetchDeferred, 2200);
 
     return {
       destroy() {
@@ -850,28 +901,64 @@
     window.addEventListener("pageshow", unlock);
   }
 
-  /** 메뉴 탭 인지용 짧은 햅틱 (Android 등 Vibration API 지원 기기) */
-  function tapHaptic(ms) {
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-        navigator.vibrate(ms == null ? 12 : ms);
+  /**
+   * 메뉴 탭 피드백.
+   * - Android: Vibration API는 제스처 안에서 동기 호출 + 짧은 값은 OEM이 무시하므로 40ms+
+   * - iOS Safari: vibrate 없음 → 짧은 uiTap 소리로 대체
+   */
+  function createTapFeedback(sfx) {
+    let lastAt = 0;
+
+    function canVibrate() {
+      return typeof navigator !== "undefined"
+        && (typeof navigator.vibrate === "function" || typeof navigator.webkitVibrate === "function");
+    }
+
+    function vibratePulse() {
+      try {
+        const vibrate = navigator.vibrate || navigator.webkitVibrate;
+        if (typeof vibrate !== "function") return false;
+        // 진행 중 진동 끊고, 체감 가능한 길이로 한 번 울림
+        vibrate.call(navigator, 0);
+        return !!vibrate.call(navigator, 45);
+      } catch (_) {
+        return false;
       }
-    } catch (_) { /* ignore */ }
+    }
+
+    function fire() {
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      // touchstart + pointerdown 이중 호출 방지
+      if (now - lastAt < 50) return;
+      lastAt = now;
+      if (sfx && sfx.unlock) sfx.unlock();
+      const vibrated = canVibrate() && vibratePulse();
+      if (!vibrated && sfx && sfx.uiTap) sfx.uiTap();
+    }
+
+    return { fire };
   }
 
-  /** 터치에서 :active가 약해도 눌림이 바로 보이도록 */
-  function bindPressFeedback(el) {
+  /** 터치에서 :active가 약해도 눌림이 바로 보이도록 + 햅틱 */
+  function bindPressFeedback(el, tap) {
     if (!el) return;
     if (el.disabled || el.getAttribute("aria-disabled") === "true" || el.classList.contains("is-disabled")) {
       return;
     }
-    const down = () => { el.classList.add("is-pressed"); };
+    const down = () => {
+      el.classList.add("is-pressed");
+      if (tap) tap.fire();
+    };
     const up = () => { el.classList.remove("is-pressed"); };
+    // touchstart가 모바일에서 제스처·진동 타이밍이 더 안정적
+    el.addEventListener("touchstart", down, { passive: true });
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     el.addEventListener("pointerleave", up);
     el.addEventListener("lostpointercapture", up);
+    el.addEventListener("touchend", up, { passive: true });
+    el.addEventListener("touchcancel", up, { passive: true });
   }
 
   function setupCoverMenu(sfx) {
@@ -880,6 +967,7 @@
     const backdrop = document.getElementById("menuBackdrop");
     const panel = menu && menu.querySelector(".cover-menu-panel");
     if (!menu || !startBtn) return;
+    const tap = createTapFeedback(sfx);
 
     function openMenu() {
       if (sfx) sfx.unlock();
@@ -895,11 +983,7 @@
 
     startBtn.setAttribute("aria-expanded", "false");
     startBtn.setAttribute("aria-controls", "coverMenu");
-    bindPressFeedback(startBtn);
-    startBtn.addEventListener("pointerdown", () => {
-      if (sfx) sfx.unlock();
-      tapHaptic(12);
-    });
+    bindPressFeedback(startBtn, tap);
     startBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -908,17 +992,17 @@
     });
     if (panel) {
       panel.querySelectorAll(".cover-btn").forEach((btn) => {
-        bindPressFeedback(btn);
-        if (btn.disabled || btn.getAttribute("aria-disabled") === "true" || btn.classList.contains("is-disabled")) {
-          return;
-        }
-        btn.addEventListener("pointerdown", () => tapHaptic(14), { passive: true });
+        bindPressFeedback(btn, tap);
       });
     }
     if (backdrop) {
+      backdrop.addEventListener("touchstart", () => tap.fire(), { passive: true });
+      backdrop.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") return; // touchstart에서 이미 처리
+        tap.fire();
+      });
       backdrop.addEventListener("click", (e) => {
         e.preventDefault();
-        tapHaptic(8);
         closeMenu();
       });
     }

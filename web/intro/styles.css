@@ -1,5 +1,5 @@
-/* 캐릭터 소개 — 크래용 손글씨 + 손그림 테두리 */
-@import url("https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Nanum+Pen+Script&family=Poor+Story&family=Single+Day&display=swap");
+/* 캐릭터 소개 — 크래용 손글씨 + 손그림 테두리
+   폰트는 HTML <link>로 로드 (CSS @import 차단 제거, Gamja Flower 1종만) */
 
 :root {
   --phone-w: min(100vw, calc(100vh * 9 / 16));
@@ -10,9 +10,9 @@
   --stroke: #5a3a2c;
   --bubble-fill: rgba(255, 252, 247, 0.96);
   /* 크래용으로 꾹꾹 쓴 느낌 (펜 타이핑 느낌 제외) */
-  --font-hand: "Gamja Flower", "Poor Story", "Single Day", cursive;
-  --font-crayon: "Gamja Flower", "Poor Story", cursive;
-  --font-title: "Gamja Flower", "Poor Story", cursive;
+  --font-hand: "Gamja Flower", "Apple SD Gothic Neo", "Malgun Gothic", cursive;
+  --font-crayon: "Gamja Flower", "Apple SD Gothic Neo", "Malgun Gothic", cursive;
+  --font-title: "Gamja Flower", "Apple SD Gothic Neo", "Malgun Gothic", cursive;
   --text-body: clamp(18px, 4.6vw, 22px);
 }
 

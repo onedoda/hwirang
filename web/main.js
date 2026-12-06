@@ -46,9 +46,17 @@
     let dragTimer = null;
     let dragChar = null;
     let unlockPromise = null;
-    let primed = false;
+    let htmlSilent = null;
+    let htmlUnlocked = false;
+    // 아주 짧은 무음 WAV — iOS 무음스위치에서도 WebAudio 출력을 열어 줌
+    const SILENT_WAV =
+      "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQQAAAAAAA==";
 
     function ensureCtx() {
+      if (ctx && ctx.state === "closed") {
+        ctx = null;
+        master = null;
+      }
       if (!ctx) {
         try {
           ctx = new AudioCtx();
@@ -56,38 +64,80 @@
           return null;
         }
         master = ctx.createGain();
-        master.gain.value = 0.55;
+        master.gain.value = 0.7;
         master.connect(ctx.destination);
       }
       return ctx;
     }
 
-    /** iOS/Android: 제스처 안에서 무음 재생으로 AudioContext 잠금 해제 */
-    function primeSilent() {
-      if (!ctx || !master || primed) return;
+    function ensureHtmlSilent() {
+      if (htmlSilent) return htmlSilent;
       try {
-        const buf = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+        const a = new Audio();
+        a.src = SILENT_WAV;
+        a.preload = "auto";
+        a.loop = true;
+        a.volume = 0.01;
+        a.setAttribute("playsinline", "");
+        a.setAttribute("webkit-playsinline", "");
+        a.setAttribute("x-webkit-airplay", "deny");
+        htmlSilent = a;
+      } catch (_) {
+        htmlSilent = null;
+      }
+      return htmlSilent;
+    }
+
+    /** 제스처 스택 안에서 동기 호출 — iOS는 then() 안 프라임이 무효인 경우가 많음 */
+    function kickOutput() {
+      if (!ctx) return;
+      try {
+        const buf = ctx.createBuffer(1, 1, 22050);
         const src = ctx.createBufferSource();
         src.buffer = buf;
-        src.connect(master);
+        src.connect(ctx.destination);
         src.start(0);
-        // running 일 때만 성공으로 간주 (suspended에서 start만 하면 iOS에서 무효)
-        primed = ctx.state === "running";
+      } catch (_) { /* ignore */ }
+      try {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        g.gain.value = 0.0001;
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(0);
+        osc.stop(0.02);
+      } catch (_) { /* ignore */ }
+    }
+
+    function unlockHtmlAudio() {
+      const a = ensureHtmlSilent();
+      if (!a) return;
+      try {
+        const p = a.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => { htmlUnlocked = true; }).catch(() => { /* ignore */ });
+        } else {
+          htmlUnlocked = true;
+        }
       } catch (_) { /* ignore */ }
     }
 
     function unlock() {
       if (!ensureCtx()) return Promise.resolve();
-      if (ctx.state === "running") {
-        primeSilent();
-        return Promise.resolve();
-      }
-      // resume은 반드시 사용자 제스처 스택에서 시작
+
+      // 1) 제스처 안 동기 resume + 킥 (가장 중요)
+      try { void ctx.resume(); } catch (_) { /* ignore */ }
+      kickOutput();
+      unlockHtmlAudio();
+
+      if (ctx.state === "running") return Promise.resolve();
+
       const resumeResult = ctx.resume();
       if (!unlockPromise) {
         unlockPromise = Promise.resolve(resumeResult)
           .then(() => {
-            primeSilent();
+            kickOutput();
+            unlockHtmlAudio();
           })
           .catch(() => { /* ignore */ })
           .then(() => {
@@ -97,9 +147,12 @@
       return unlockPromise || Promise.resolve();
     }
 
-    /** resume 완료 전에는 스케줄하지 않음 (모바일에서 첫 터치음 유실 방지) */
+    /** resume 직후·제스처 안이면 바로 재생, 아니면 resume 후 재생 */
     function whenReady(fn) {
       if (!ensureCtx()) return;
+      try { void ctx.resume(); } catch (_) { /* ignore */ }
+      kickOutput();
+      unlockHtmlAudio();
       if (ctx.state === "running") {
         try { fn(); } catch (_) { /* ignore */ }
         return;
@@ -785,19 +838,26 @@
   function bindEarlyAudioUnlock(sfx) {
     if (!sfx || !sfx.unlock) return;
     const unlock = () => { sfx.unlock(); };
-    // iOS는 touchstart 제스처에서 AudioContext resume이 가장 안정적
+    // iOS: touchstart/touchend/click 모두에서 동기 unlock (백그라운드 복귀 후에도 유지)
     const opts = { capture: true, passive: true };
     document.addEventListener("touchstart", unlock, opts);
+    document.addEventListener("touchend", unlock, opts);
     document.addEventListener("pointerdown", unlock, opts);
+    document.addEventListener("click", unlock, opts);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") sfx.unlock();
+    });
+    window.addEventListener("pageshow", unlock);
   }
 
-  function setupCoverMenu() {
+  function setupCoverMenu(sfx) {
     const menu = document.getElementById("coverMenu");
     const startBtn = document.getElementById("startBtn");
     const backdrop = document.getElementById("menuBackdrop");
     if (!menu || !startBtn) return;
 
     function openMenu() {
+      if (sfx) sfx.unlock();
       menu.hidden = false;
       startBtn.setAttribute("aria-expanded", "true");
     }
@@ -809,9 +869,11 @@
 
     startBtn.setAttribute("aria-expanded", "false");
     startBtn.setAttribute("aria-controls", "coverMenu");
+    startBtn.addEventListener("pointerdown", () => { if (sfx) sfx.unlock(); });
     startBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (sfx) sfx.unlock();
       openMenu();
     });
     if (backdrop) {
@@ -840,7 +902,7 @@
     bindEarlyAudioUnlock(sfx);
     setupWorldState(sfx);
     setupCharDrag(sfx);
-    setupCoverMenu();
+    setupCoverMenu(sfx);
   }
 
   if (document.readyState === "loading") {

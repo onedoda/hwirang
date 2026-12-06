@@ -9,25 +9,80 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>토리와 친구들 — 표지</title>
-  <link rel="stylesheet" href="./web/title/tori-title-anim.css?v=m4" />
-  <link rel="stylesheet" href="./web/styles.css?v=m4" />
+  <link rel="stylesheet" href="./web/title/tori-title-anim.css?v=m185" />
+  <link rel="stylesheet" href="./web/anims/clouds/cloud-drift.css?v=m185" />
+  <link rel="stylesheet" href="./web/anims/banguli/banguli-anim.css?v=m207" />
+  <link rel="stylesheet" href="./web/anims/tori/tori-anim.css?v=m185" />
+  <link rel="stylesheet" href="./web/anims/yoni/yoni-anim.css?v=m208" />
+  <link rel="stylesheet" href="./web/anims/sun-moon/sun-moon.css?v=m209" />
+  <link rel="stylesheet" href="./web/anims/ginkgo/ginkgo-anim.css?v=m210" />
+  <link rel="stylesheet" href="./web/styles.css?v=m211" />
 </head>
 <body>
-  <main class="phone" id="cover">
+  <main class="phone" id="cover" data-bg="meadow" data-season="meadow" data-night="0">
     <div class="layer bg-wrap" id="bgWrap">
-      <img class="bg bg-layer is-active" id="bgA" src="./web/assets/cover_bg_only.jpg" alt="" draggable="false" />
-      <img class="bg bg-layer" id="bgB" src="./web/assets/cover_bg_sunset.jpg" alt="" draggable="false" />
+      <img class="bg bg-layer is-sky-day" id="bgA" src="./web/assets/layer_meadow_sky.jpg?v=m209" alt="" draggable="false" />
+      <img class="bg bg-layer is-sky-night" id="bgB" src="./web/assets/layer_night_sky.jpg?v=m209" alt="" draggable="false" />
       <div class="clouds" id="bgClouds"></div>
-      <div class="bg-hint" aria-hidden="true">← 배경 넘기기 →</div>
+      <!-- 햇님·달님은 bg-wrap(z=1) 안 — 잔디·캐릭터 스택으로 절대 못 올라옴 -->
+      <div class="celestial-layer" id="celestialLayer">
+        <div class="sun" id="charSun" data-char="sun" aria-label="햇님">
+          <div class="sun-rays" aria-hidden="true">
+            <span class="sun-spark s1"></span>
+            <span class="sun-spark s2"></span>
+            <span class="sun-spark s3"></span>
+            <span class="sun-spark s4"></span>
+          </div>
+          <img class="sun-face" src="./web/assets/layer_sun.png?v=m207" alt="" draggable="false" />
+        </div>
+        <div class="moon" id="charMoon" data-char="moon" aria-label="달님">
+          <div class="moon-glow" aria-hidden="true"></div>
+          <img class="moon-face" src="./web/assets/layer_moon.png?v=m207" alt="" draggable="false" />
+        </div>
+      </div>
     </div>
 
-    <img class="char banguli" id="charBanguli" data-char="banguli" src="./web/assets/layer_banguli.png" alt="방울이" draggable="false" />
-    <img class="char tori" id="charTori" data-char="tori" src="./web/assets/layer_tori.png" alt="토리" draggable="false" />
-    <img class="char yoni" id="charYoni" data-char="yoni" src="./web/assets/layer_yoni.png" alt="요니" draggable="false" />
+    <!-- 가림막: 잔디·나무 — bg/햇님달님 앞, 캐릭터 뒤 -->
+    <img class="meadow-grass" id="meadowGrass" src="./web/assets/layer_meadow_grass.png?v=m207" alt="" draggable="false" aria-hidden="true" />
+    <img class="horizon-front" id="horizonFront" src="./web/assets/layer_meadow_ground.png?v=m209" alt="" draggable="false" aria-hidden="true" />
 
-    <div class="title-stage" id="titleMount"></div>
+    <!-- 은행잎: 오른쪽 노란 나무에 달림 · 드래그로 잔디/다시 걸기 -->
+    <div class="ginkgo-leaf is-hung" id="ginkgoLeaf" data-char="ginkgo" aria-label="은행잎">
+      <img class="ginkgo-leaf-face" src="./web/assets/layer_ginkgo_leaf.png?v=m207" alt="" draggable="false" />
+    </div>
+
+    <!-- 캐릭터: 잔디 위 -->
+    <div class="char banguli" id="charBanguli" data-char="banguli">
+      <img class="char-sprite banguli-body" src="./web/assets/layer_banguli.png?v=m207" alt="방울이" draggable="false" />
+      <img class="banguli-crown" src="./web/assets/layer_banguli_crown.png?v=m207" alt="" draggable="false" aria-hidden="true" />
+    </div>
+    <div class="char tori" id="charTori" data-char="tori">
+      <img class="tori-ear tori-ear-l" src="./web/assets/layer_tori_ear_l.png?v=m207" alt="" draggable="false" aria-hidden="true" />
+      <img class="tori-ear tori-ear-r" src="./web/assets/layer_tori_ear_r.png?v=m207" alt="" draggable="false" aria-hidden="true" />
+      <img class="char-sprite tori-face" src="./web/assets/layer_tori.png?v=m207" alt="토리" draggable="false" />
+    </div>
+    <div class="char yoni" id="charYoni" data-char="yoni">
+      <img class="char-sprite" src="./web/assets/layer_yoni.png?v=m207" alt="요니" draggable="false" />
+      <img class="yoni-wink" src="./web/assets/layer_yoni_wink.png?v=m207" alt="" draggable="false" aria-hidden="true" />
+    </div>
+
+    <div class="title-block" id="titleBlock">
+      <div class="title-stage" id="titleMount"></div>
+      <button type="button" class="cover-btn" id="startBtn">시작하기</button>
+    </div>
+
+    <div class="cover-menu" id="coverMenu" hidden>
+      <button type="button" class="cover-menu-backdrop" id="menuBackdrop" aria-label="메뉴 닫기"></button>
+      <nav class="cover-menu-panel" aria-label="시작 메뉴">
+        <button type="button" class="cover-btn is-disabled" disabled aria-disabled="true">작가 소개</button>
+        <a class="cover-btn" href="./web/intro/">친구 소개</a>
+        <button type="button" class="cover-btn is-disabled" disabled aria-disabled="true">토리 이야기</button>
+      </nav>
+    </div>
   </main>
-  <script src="./web/title/tori-title-anim.js?v=m4"></script>
-  <script src="./web/main.js?v=m4"></script>
+  <script src="./web/title/tori-title-anim.js?v=m207"></script>
+  <script src="./web/anims/sun-moon/sun-moon.js?v=m210"></script>
+  <script src="./web/anims/ginkgo/ginkgo.js?v=m209"></script>
+  <script src="./web/main.js?v=m211"></script>
 </body>
 </html>

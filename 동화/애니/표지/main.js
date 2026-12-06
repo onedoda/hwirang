@@ -26,7 +26,7 @@
   function createSfx() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const noop = {
-      unlock() {},
+      unlock() { return Promise.resolve(); },
       pick() {},
       drop() {},
       startDrag() {},
@@ -34,6 +34,10 @@
       bgWhoosh() {},
       bgConfirm() {},
       bgCancel() {},
+      rooster() {},
+      owl() {},
+      autumnWind() {},
+      birdSong() {},
     };
     if (!AudioCtx) return noop;
 
@@ -41,16 +45,70 @@
     let master = null;
     let dragTimer = null;
     let dragChar = null;
+    let unlockPromise = null;
+    let primed = false;
 
-    function ensure() {
+    function ensureCtx() {
       if (!ctx) {
-        ctx = new AudioCtx();
+        try {
+          ctx = new AudioCtx();
+        } catch (_) {
+          return null;
+        }
         master = ctx.createGain();
         master.gain.value = 0.55;
         master.connect(ctx.destination);
       }
-      if (ctx.state === "suspended") ctx.resume();
       return ctx;
+    }
+
+    /** iOS/Android: 제스처 안에서 무음 재생으로 AudioContext 잠금 해제 */
+    function primeSilent() {
+      if (!ctx || !master || primed) return;
+      try {
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(master);
+        src.start(0);
+        // running 일 때만 성공으로 간주 (suspended에서 start만 하면 iOS에서 무효)
+        primed = ctx.state === "running";
+      } catch (_) { /* ignore */ }
+    }
+
+    function unlock() {
+      if (!ensureCtx()) return Promise.resolve();
+      if (ctx.state === "running") {
+        primeSilent();
+        return Promise.resolve();
+      }
+      // resume은 반드시 사용자 제스처 스택에서 시작
+      const resumeResult = ctx.resume();
+      if (!unlockPromise) {
+        unlockPromise = Promise.resolve(resumeResult)
+          .then(() => {
+            primeSilent();
+          })
+          .catch(() => { /* ignore */ })
+          .then(() => {
+            unlockPromise = null;
+          });
+      }
+      return unlockPromise || Promise.resolve();
+    }
+
+    /** resume 완료 전에는 스케줄하지 않음 (모바일에서 첫 터치음 유실 방지) */
+    function whenReady(fn) {
+      if (!ensureCtx()) return;
+      if (ctx.state === "running") {
+        try { fn(); } catch (_) { /* ignore */ }
+        return;
+      }
+      unlock().then(() => {
+        if (ctx && ctx.state === "running") {
+          try { fn(); } catch (_) { /* ignore */ }
+        }
+      });
     }
 
     function envGain(t0, peak, attack, hold, release) {
@@ -109,40 +167,69 @@
 
     /* —— 캐릭터별: 집기 / 끌기 / 놓기 —— */
     function playPick(charKey) {
-      ensure();
-      const t0 = ctx.currentTime;
-      if (charKey === "banguli") {
-        // 방울이: 반짝·꽃 (고음 팅)
-        tone(1480, 0.055, "sine", 0.17, t0);
-        tone(2220, 0.045, "triangle", 0.09, t0 + 0.02);
-        softNoise(0.04, 0.04, t0, 2400, 1.2);
-      } else if (charKey === "tori") {
-        // 토리: 도토리 집기 (중저 톡)
-        softNoise(0.045, 0.07, t0, 700, 0.7);
-        tone(290, 0.08, "triangle", 0.16, t0);
-        tone(190, 0.07, "sine", 0.08, t0 + 0.025);
-      } else {
-        // 요니: 미끄러지며 들림
-        softNoise(0.08, 0.05, t0, 1100, 0.6);
-        slideTone(340, 520, 0.11, "sine", 0.12, t0);
-      }
+      whenReady(() => {
+        const t0 = ctx.currentTime;
+        if (charKey === "banguli") {
+          // 방울이: 반짝·꽃 (고음 팅)
+          tone(1480, 0.055, "sine", 0.17, t0);
+          tone(2220, 0.045, "triangle", 0.09, t0 + 0.02);
+          softNoise(0.04, 0.04, t0, 2400, 1.2);
+        } else if (charKey === "tori") {
+          // 토리: 도토리 집기 (중저 톡)
+          softNoise(0.045, 0.07, t0, 700, 0.7);
+          tone(290, 0.08, "triangle", 0.16, t0);
+          tone(190, 0.07, "sine", 0.08, t0 + 0.025);
+        } else if (charKey === "sun") {
+          // 햇님: 따뜻한 반짝
+          tone(880, 0.06, "sine", 0.12, t0);
+          tone(1320, 0.05, "triangle", 0.08, t0 + 0.02);
+          softNoise(0.035, 0.03, t0, 2200, 1.1);
+        } else if (charKey === "moon") {
+          // 달님: 차가운 반짝
+          tone(660, 0.07, "sine", 0.11, t0);
+          tone(990, 0.06, "triangle", 0.07, t0 + 0.025);
+          softNoise(0.04, 0.025, t0, 1800, 0.9);
+        } else if (charKey === "ginkgo") {
+          // 은행잎: 바스락
+          softNoise(0.07, 0.06, t0, 1600, 1.1);
+          softNoise(0.05, 0.03, t0 + 0.02, 900, 0.7);
+          tone(480, 0.05, "triangle", 0.05, t0);
+        } else {
+          // 요니: 미끄러지며 들림
+          softNoise(0.08, 0.05, t0, 1100, 0.6);
+          slideTone(340, 520, 0.11, "sine", 0.12, t0);
+        }
+      });
     }
 
     function playDrop(charKey) {
-      ensure();
-      const t0 = ctx.currentTime;
-      if (charKey === "banguli") {
-        tone(980, 0.06, "sine", 0.12, t0);
-        tone(620, 0.08, "triangle", 0.08, t0 + 0.03);
-        softNoise(0.05, 0.03, t0, 1800, 1);
-      } else if (charKey === "tori") {
-        softNoise(0.07, 0.08, t0, 450, 0.55);
-        tone(160, 0.11, "sine", 0.18, t0);
-        tone(110, 0.1, "triangle", 0.09, t0 + 0.03);
-      } else {
-        softNoise(0.14, 0.055, t0, 800, 0.5);
-        slideTone(420, 180, 0.16, "sine", 0.11, t0);
-      }
+      whenReady(() => {
+        const t0 = ctx.currentTime;
+        if (charKey === "banguli") {
+          tone(980, 0.06, "sine", 0.12, t0);
+          tone(620, 0.08, "triangle", 0.08, t0 + 0.03);
+          softNoise(0.05, 0.03, t0, 1800, 1);
+        } else if (charKey === "tori") {
+          softNoise(0.07, 0.08, t0, 450, 0.55);
+          tone(160, 0.11, "sine", 0.18, t0);
+          tone(110, 0.1, "triangle", 0.09, t0 + 0.03);
+        } else if (charKey === "sun") {
+          tone(1180, 0.05, "sine", 0.1, t0);
+          tone(740, 0.07, "triangle", 0.07, t0 + 0.025);
+          softNoise(0.04, 0.025, t0, 2000, 1);
+        } else if (charKey === "moon") {
+          tone(780, 0.06, "sine", 0.09, t0);
+          tone(520, 0.08, "triangle", 0.06, t0 + 0.03);
+          softNoise(0.045, 0.02, t0, 1600, 0.85);
+        } else if (charKey === "ginkgo") {
+          softNoise(0.1, 0.07, t0, 1300, 0.95);
+          softNoise(0.06, 0.035, t0 + 0.03, 700, 0.6);
+          tone(320, 0.07, "triangle", 0.06, t0 + 0.02);
+        } else {
+          softNoise(0.14, 0.055, t0, 800, 0.5);
+          slideTone(420, 180, 0.16, "sine", 0.11, t0);
+        }
+      });
     }
 
     function tickBanguli() {
@@ -168,59 +255,223 @@
       slideTone(300, 170, 0.14, "sine", 0.045, t0);
     }
 
+    function tickSun() {
+      const t0 = ctx.currentTime;
+      tone(1040, 0.03, "sine", 0.035, t0);
+      softNoise(0.025, 0.012, t0, 2800, 1.3);
+    }
+
+    function tickMoon() {
+      const t0 = ctx.currentTime;
+      tone(720, 0.035, "sine", 0.03, t0);
+      softNoise(0.03, 0.012, t0, 2000, 1.1);
+    }
+
+    function tickGinkgo() {
+      const t0 = ctx.currentTime;
+      softNoise(0.05, 0.028, t0, 1500, 1);
+      softNoise(0.035, 0.015, t0 + 0.02, 800, 0.7);
+    }
+
     function dragTick() {
-      if (!dragChar) return;
+      if (!dragChar || !ctx || ctx.state !== "running") return;
       if (dragChar === "banguli") tickBanguli();
       else if (dragChar === "tori") tickTori();
+      else if (dragChar === "sun") tickSun();
+      else if (dragChar === "moon") tickMoon();
+      else if (dragChar === "ginkgo") tickGinkgo();
       else tickYoni();
     }
 
     /* —— 배경 스와이프 —— */
     function playBgWhoosh() {
-      ensure();
-      const t0 = ctx.currentTime;
-      softNoise(0.11, 0.07, t0, 900, 0.55);
-      softNoise(0.09, 0.035, t0 + 0.02, 1600, 0.7);
-      slideTone(420, 280, 0.1, "sine", 0.04, t0);
+      whenReady(() => {
+        const t0 = ctx.currentTime;
+        softNoise(0.11, 0.07, t0, 900, 0.55);
+        softNoise(0.09, 0.035, t0 + 0.02, 1600, 0.7);
+        slideTone(420, 280, 0.1, "sine", 0.04, t0);
+      });
     }
 
     function playBgConfirm(bgId) {
-      ensure();
-      const t0 = ctx.currentTime;
-      if (bgId === "sunset") {
-        // 노을: 따뜻한 하강
-        tone(520, 0.08, "sine", 0.1, t0);
-        tone(360, 0.12, "triangle", 0.08, t0 + 0.05);
-        softNoise(0.08, 0.03, t0, 700, 0.6);
-      } else if (bgId === "forest") {
-        // 가을 숲: 바스락 + 톡
-        softNoise(0.12, 0.08, t0, 1400, 0.9);
-        softNoise(0.08, 0.04, t0 + 0.04, 600, 0.5);
-        tone(240, 0.07, "triangle", 0.09, t0 + 0.05);
-      } else {
-        // 낮 꽃밭: 밝은 2음
-        softNoise(0.06, 0.035, t0, 2000, 1.1);
-        tone(620, 0.06, "sine", 0.1, t0);
-        tone(930, 0.07, "triangle", 0.08, t0 + 0.05);
-      }
+      whenReady(() => {
+        const t0 = ctx.currentTime;
+        if (bgId === "sunset") {
+          // 노을: 따뜻한 하강
+          tone(520, 0.08, "sine", 0.1, t0);
+          tone(360, 0.12, "triangle", 0.08, t0 + 0.05);
+          softNoise(0.08, 0.03, t0, 700, 0.6);
+        } else if (bgId === "forest") {
+          // 가을 숲: 바스락 + 톡
+          softNoise(0.12, 0.08, t0, 1400, 0.9);
+          softNoise(0.08, 0.04, t0 + 0.04, 600, 0.5);
+          tone(240, 0.07, "triangle", 0.09, t0 + 0.05);
+        } else if (bgId === "forest-night") {
+          // 가을 밤: 바스락 + 낮은 밤톤
+          softNoise(0.11, 0.07, t0, 1100, 0.85);
+          softNoise(0.07, 0.035, t0 + 0.045, 500, 0.45);
+          tone(200, 0.09, "triangle", 0.07, t0 + 0.05);
+          tone(150, 0.1, "sine", 0.045, t0 + 0.09);
+        } else {
+          // 낮 꽃밭: 밝은 2음
+          softNoise(0.06, 0.035, t0, 2000, 1.1);
+          tone(620, 0.06, "sine", 0.1, t0);
+          tone(930, 0.07, "triangle", 0.08, t0 + 0.05);
+        }
+      });
     }
 
     function playBgCancel() {
-      ensure();
-      const t0 = ctx.currentTime;
-      tone(300, 0.06, "sine", 0.05, t0);
-      tone(220, 0.08, "triangle", 0.035, t0 + 0.03);
+      whenReady(() => {
+        const t0 = ctx.currentTime;
+        tone(300, 0.06, "sine", 0.05, t0);
+        tone(220, 0.08, "triangle", 0.035, t0 + 0.03);
+      });
+    }
+
+    /** 밴드패스 목소리. freq/filter는 [시간, Hz] 점. */
+    function voice(when, dur, peak, type, q, freqPts, filterPts) {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = type;
+      filter.type = "bandpass";
+      filter.Q.setValueAtTime(q, when);
+      osc.frequency.setValueAtTime(freqPts[0][1], when + freqPts[0][0]);
+      for (let i = 1; i < freqPts.length; i++) {
+        osc.frequency.linearRampToValueAtTime(freqPts[i][1], when + freqPts[i][0]);
+      }
+      filter.frequency.setValueAtTime(filterPts[0][1], when + filterPts[0][0]);
+      for (let i = 1; i < filterPts.length; i++) {
+        filter.frequency.linearRampToValueAtTime(filterPts[i][1], when + filterPts[i][0]);
+      }
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), when + Math.min(0.04, dur * 0.12));
+      g.gain.exponentialRampToValueAtTime(Math.max(peak * 0.72, 0.0002), when + dur * 0.62);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(master);
+      osc.start(when);
+      osc.stop(when + dur + 0.03);
+    }
+
+    function playRooster() {
+      whenReady(() => {
+        const t0 = ctx.currentTime + 0.02;
+        softNoise(0.05, 0.03, t0, 1600, 0.9);
+        // cock-a-doodle-doo: 짧게 꺾였다 높이 올라 길게 내려옴
+        voice(t0, 0.86, 0.13, "sawtooth", 5.2,
+          [[0, 440], [0.08, 620], [0.16, 400], [0.36, 860], [0.5, 1080], [0.82, 640]],
+          [[0, 980], [0.16, 1100], [0.36, 1500], [0.5, 1900], [0.82, 1200]]);
+        voice(t0, 0.82, 0.045, "triangle", 2.2,
+          [[0, 880], [0.08, 1240], [0.16, 800], [0.36, 1720], [0.5, 2160], [0.8, 1280]],
+          [[0, 1800], [0.5, 2800], [0.8, 1600]]);
+      });
+    }
+
+    function playOwl() {
+      whenReady(() => {
+        const t0 = ctx.currentTime + 0.02;
+        function hoo(when, f0, dur, peak) {
+          voice(when, dur, peak, "sine", 1.4,
+            [[0, f0 * 1.12], [dur * 0.4, f0], [dur, f0 * 0.78]],
+            [[0, 520], [dur, 380]]);
+          softNoise(dur * 0.65, peak * 0.28, when + 0.02, 420, 0.55);
+        }
+        hoo(t0, 330, 0.36, 0.11);
+        hoo(t0 + 0.48, 275, 0.42, 0.1);
+      });
+    }
+
+    function playAutumnWind() {
+      whenReady(() => {
+        const t0 = ctx.currentTime;
+        const dur = 1.15;
+        const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) {
+          const u = i / n;
+          const gust = Math.sin(Math.PI * u) * (0.65 + 0.35 * Math.sin(u * Math.PI * 3));
+          data[i] = (Math.random() * 2 - 1) * gust;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.Q.value = 0.65;
+        filter.frequency.setValueAtTime(320, t0);
+        filter.frequency.linearRampToValueAtTime(980, t0 + 0.42);
+        filter.frequency.linearRampToValueAtTime(460, t0 + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.1, t0 + 0.16);
+        g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.55);
+        g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.78);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(master);
+        src.start(t0);
+        src.stop(t0 + dur + 0.02);
+        softNoise(0.045, 0.03, t0 + 0.24, 1700, 1.15);
+        softNoise(0.04, 0.022, t0 + 0.52, 1300, 0.9);
+        softNoise(0.035, 0.018, t0 + 0.74, 1500, 1);
+      });
+    }
+
+    function chirp(when, f0, f1, dur, peak) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f0, when);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(f1, 80), when + dur);
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(peak, when + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(when);
+      osc.stop(when + dur + 0.02);
+      const over = ctx.createOscillator();
+      const og = ctx.createGain();
+      over.type = "sine";
+      over.frequency.setValueAtTime(f0 * 2, when);
+      over.frequency.exponentialRampToValueAtTime(Math.max(f1 * 2, 80), when + dur);
+      og.gain.setValueAtTime(0.0001, when);
+      og.gain.exponentialRampToValueAtTime(peak * 0.2, when + 0.012);
+      og.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      over.connect(og);
+      og.connect(master);
+      over.start(when);
+      over.stop(when + dur + 0.02);
+    }
+
+    function playBirdSong() {
+      whenReady(() => {
+        const t0 = ctx.currentTime + 0.02;
+        chirp(t0, 1980, 2740, 0.09, 0.085);
+        chirp(t0 + 0.13, 2480, 1860, 0.08, 0.07);
+        chirp(t0 + 0.26, 2200, 3180, 0.11, 0.085);
+        chirp(t0 + 0.42, 2920, 2360, 0.08, 0.06);
+        chirp(t0 + 0.55, 2600, 3520, 0.14, 0.075);
+      });
     }
 
     return {
-      unlock() { ensure(); },
+      unlock,
       pick(charKey) { playPick(charKey); },
       drop(charKey) { playDrop(charKey); },
       startDrag(charKey) {
-        ensure();
+        unlock();
         dragChar = charKey;
         if (dragTimer) clearInterval(dragTimer);
-        const interval = charKey === "banguli" ? 200 : charKey === "tori" ? 280 : 320;
+        const interval = charKey === "banguli" ? 200
+          : charKey === "tori" ? 280
+          : (charKey === "sun" || charKey === "moon") ? 240
+          : charKey === "ginkgo" ? 260
+          : 320;
         dragTick();
         dragTimer = setInterval(dragTick, interval);
       },
@@ -234,6 +485,10 @@
       bgWhoosh() { playBgWhoosh(); },
       bgConfirm(bgId) { playBgConfirm(bgId); },
       bgCancel() { playBgCancel(); },
+      rooster() { playRooster(); },
+      owl() { playOwl(); },
+      autumnWind() { playAutumnWind(); },
+      birdSong() { playBirdSong(); },
     };
   }
 
@@ -331,101 +586,162 @@
     window.addEventListener("pointercancel", onEnd);
   }
 
-  const BG_KEY = "tori-cover-bg-v1";
-  const BACKGROUNDS = [
-    { id: "meadow", src: "./assets/cover_bg_only.jpg" },
-    { id: "sunset", src: "./assets/cover_bg_sunset.jpg" },
-    { id: "forest", src: "./assets/cover_bg_forest.jpg?v=ginkgo1" },
-  ];
+  function resolveAssetUrl(file) {
+    const scripts = document.getElementsByTagName("script");
+    for (let i = scripts.length - 1; i >= 0; i--) {
+      const src = scripts[i].src || "";
+      if (/main\.js(\?|$)/.test(src)) {
+        return src.replace(/main\.js(\?.*)?$/, "assets/" + file.replace(/^\.\//, ""));
+      }
+    }
+    return "./assets/" + file.replace(/^\.\/assets\//, "").replace(/^\.\//, "");
+  }
 
-  function setupBgSwipe(sfx) {
+  const V = "m209";
+  /* 계절=은행잎, 낮밤=햇님/달님. 스와이프 배경전환 없음 */
+  const SEASONS = {
+    meadow: {
+      id: "meadow",
+      daySky: resolveAssetUrl("layer_meadow_sky.jpg") + "?v=" + V,
+      nightSky: resolveAssetUrl("layer_night_sky.jpg") + "?v=" + V,
+      ground: resolveAssetUrl("layer_meadow_ground.png") + "?v=" + V,
+    },
+    forest: {
+      id: "forest",
+      daySky: resolveAssetUrl("layer_forest_sky.jpg") + "?v=" + V,
+      nightSky: resolveAssetUrl("layer_forest_night_sky.jpg") + "?v=" + V,
+      ground: resolveAssetUrl("layer_forest_ground.png") + "?v=" + V,
+    },
+  };
+
+  /**
+   * 세계 상태:
+   * - night 0=낮(햇님 뜸) · 1=밤(달님 뜸) — 드래그 중 연속 보간
+   * - season meadow=은행잎 걸림 · forest=잔디에 떨어짐
+   */
+  function setupWorldState(sfx) {
     const wrap = document.getElementById("bgWrap");
-    const bgA = document.getElementById("bgA");
-    const bgB = document.getElementById("bgB");
-    if (!wrap || !bgA || !bgB) return;
+    const phone = document.getElementById("cover");
+    const bgDay = document.getElementById("bgA");
+    const bgNight = document.getElementById("bgB");
+    const horizonFront = document.getElementById("horizonFront");
+    if (!wrap || !phone || !bgDay || !bgNight) return { destroy() {} };
 
-    let index = 0;
-    try {
-      const saved = localStorage.getItem(BG_KEY);
-      const found = BACKGROUNDS.findIndex((b) => b.id === saved);
-      if (found >= 0) index = found;
-    } catch (_) { /* ignore */ }
+    let season = "meadow";
+    let night = 0;
+    let lastSeason = "";
 
-    let activeIsA = true;
-    let startX = 0;
-    let startY = 0;
-    let tracking = false;
-    let hintTimer = null;
-
-    function showHintBriefly() {
-      wrap.classList.remove("is-hint-hidden");
-      if (hintTimer) clearTimeout(hintTimer);
-      hintTimer = setTimeout(() => wrap.classList.add("is-hint-hidden"), 2800);
+    function bgIdFor(seasonId, nightAmt) {
+      if (seasonId === "forest") return nightAmt >= 0.5 ? "forest-night" : "forest";
+      return nightAmt >= 0.5 ? "sunset" : "meadow";
     }
 
-    function applyBg(i, animate) {
-      index = ((i % BACKGROUNDS.length) + BACKGROUNDS.length) % BACKGROUNDS.length;
-      const next = BACKGROUNDS[index];
-      const incoming = activeIsA ? bgB : bgA;
-      const outgoing = activeIsA ? bgA : bgB;
+    function applyWorld() {
+      const cfg = SEASONS[season] || SEASONS.meadow;
+      const n = Math.min(1, Math.max(0, night));
 
-      if (!animate) {
-        bgA.src = next.src;
-        bgA.classList.add("is-active");
-        bgB.classList.remove("is-active");
-        activeIsA = true;
-      } else {
-        incoming.src = next.src;
-        // force reflow so transition runs
-        void incoming.offsetWidth;
-        incoming.classList.add("is-active");
-        outgoing.classList.remove("is-active");
-        activeIsA = !activeIsA;
+      if (lastSeason !== cfg.id) {
+        bgDay.src = cfg.daySky;
+        bgNight.src = cfg.nightSky;
+        if (horizonFront) horizonFront.src = cfg.ground;
+        lastSeason = cfg.id;
       }
 
-      wrap.dataset.bg = next.id;
-      try { localStorage.setItem(BG_KEY, next.id); } catch (_) { /* ignore */ }
+      phone.style.setProperty("--night", String(n));
+      wrap.style.setProperty("--night", String(n));
+      bgDay.classList.add("is-sky-day");
+      bgNight.classList.add("is-sky-night");
+      if (horizonFront) {
+        const dim = 1 - n * 0.42;
+        horizonFront.style.filter = `brightness(${dim})`;
+      }
+
+      phone.dataset.season = cfg.id;
+      wrap.dataset.season = cfg.id;
+      phone.dataset.night = n >= 0.5 ? "1" : "0";
+      const id = bgIdFor(cfg.id, n);
+      phone.dataset.bg = id;
+      wrap.dataset.bg = id;
     }
 
-    applyBg(index, false);
-    showHintBriefly();
-
-    function point(e) {
-      if (e.touches && e.touches[0]) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      return { x: e.clientX, y: e.clientY };
+    function setNight(amount) {
+      night = Math.min(1, Math.max(0, amount));
+      applyWorld();
     }
 
-    wrap.addEventListener("pointerdown", (e) => {
-      // 캐릭터 위에서는 배경 스와이프 시작하지 않음
-      if (e.target.closest && e.target.closest(".char")) return;
-      tracking = true;
-      const p = point(e);
-      startX = p.x;
-      startY = p.y;
-      if (sfx) sfx.unlock();
-      try { wrap.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
-    });
-
-    wrap.addEventListener("pointerup", (e) => {
-      if (!tracking) return;
-      tracking = false;
-      const p = point(e);
-      const dx = p.x - startX;
-      const dy = p.y - startY;
-      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.15) {
-        if (Math.abs(dx) > 18 && sfx) sfx.bgCancel();
-        return;
+    function setSeasonFromGinkgo(state) {
+      const next = state && state.mode === "fallen" ? "forest" : "meadow";
+      if (next === season) {
+        applyWorld();
+        return false;
       }
-      const nextIndex = index + (dx < 0 ? 1 : -1);
-      applyBg(nextIndex, true);
-      if (sfx) {
-        sfx.bgWhoosh();
-        sfx.bgConfirm(BACKGROUNDS[index].id);
-      }
-      showHintBriefly();
-    });
+      season = next;
+      applyWorld();
+      return true;
+    }
 
-    wrap.addEventListener("pointercancel", () => { tracking = false; });
+    let sunMoon = null;
+    let ginkgo = null;
+    let settledNight = 0;
+
+    if (window.ToriSunMoonAnim) {
+      sunMoon = ToriSunMoonAnim.mount({
+        phone: "#cover",
+        sun: "#charSun",
+        moon: "#charMoon",
+        sfx,
+        onChange(t) {
+          setNight(t);
+        },
+        onSnap(t) {
+          setNight(t);
+          if (!sfx) return;
+          const next = t >= 0.5 ? 1 : 0;
+          const prev = settledNight >= 0.5 ? 1 : 0;
+          settledNight = next;
+          if (prev === next) {
+            sfx.bgWhoosh();
+            sfx.bgConfirm(bgIdFor(season, t));
+            return;
+          }
+          if (next === 0) sfx.rooster();
+          else sfx.owl();
+        },
+      });
+      night = sunMoon.getT ? sunMoon.getT() : 0;
+      settledNight = night >= 0.5 ? 1 : 0;
+    } else {
+      console.error("ToriSunMoonAnim module missing");
+    }
+
+    if (window.ToriGinkgoAnim) {
+      ginkgo = ToriGinkgoAnim.mount({
+        phone: "#cover",
+        leaf: "#ginkgoLeaf",
+        sfx,
+        onChange(state, reason) {
+          const changed = setSeasonFromGinkgo(state);
+          if (changed && reason && reason !== "init" && sfx) {
+            if (state.mode === "fallen") sfx.autumnWind();
+            else sfx.birdSong();
+          }
+        },
+      });
+      const st = ginkgo.getState && ginkgo.getState();
+      if (st) setSeasonFromGinkgo(st);
+    } else {
+      console.error("ToriGinkgoAnim module missing");
+      applyWorld();
+    }
+
+    applyWorld();
+
+    return {
+      destroy() {
+        if (sunMoon) sunMoon.destroy();
+        if (ginkgo) ginkgo.destroy();
+      },
+    };
   }
 
   /** 모바일에서 dvh/CSS 변수 붕괴 시 프레임이 0이 되는 것 방지 */
@@ -455,11 +771,65 @@
     }
   }
 
+  function resolveTitleAssetBase() {
+    const scripts = document.getElementsByTagName("script");
+    for (let i = scripts.length - 1; i >= 0; i--) {
+      const src = scripts[i].src || "";
+      if (/main\.js(\?|$)/.test(src)) {
+        return src.replace(/main\.js(\?.*)?$/, "title/assets/");
+      }
+    }
+    return "./title/assets/";
+  }
+
+  function bindEarlyAudioUnlock(sfx) {
+    if (!sfx || !sfx.unlock) return;
+    const unlock = () => { sfx.unlock(); };
+    // iOS는 touchstart 제스처에서 AudioContext resume이 가장 안정적
+    const opts = { capture: true, passive: true };
+    document.addEventListener("touchstart", unlock, opts);
+    document.addEventListener("pointerdown", unlock, opts);
+  }
+
+  function setupCoverMenu() {
+    const menu = document.getElementById("coverMenu");
+    const startBtn = document.getElementById("startBtn");
+    const backdrop = document.getElementById("menuBackdrop");
+    if (!menu || !startBtn) return;
+
+    function openMenu() {
+      menu.hidden = false;
+      startBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeMenu() {
+      menu.hidden = true;
+      startBtn.setAttribute("aria-expanded", "false");
+    }
+
+    startBtn.setAttribute("aria-expanded", "false");
+    startBtn.setAttribute("aria-controls", "coverMenu");
+    startBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openMenu();
+    });
+    if (backdrop) {
+      backdrop.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeMenu();
+      });
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) closeMenu();
+    });
+  }
+
   function init() {
     ensurePhoneFrame();
     try {
       if (window.ToriTitleAnim) {
-        ToriTitleAnim.mount("#titleMount", { assetBase: "../타이틀/assets/" });
+        ToriTitleAnim.mount("#titleMount", { assetBase: resolveTitleAssetBase() });
       } else {
         console.error("ToriTitleAnim module missing");
       }
@@ -467,8 +837,10 @@
       console.error("title mount failed", err);
     }
     const sfx = createSfx();
-    setupBgSwipe(sfx);
+    bindEarlyAudioUnlock(sfx);
+    setupWorldState(sfx);
     setupCharDrag(sfx);
+    setupCoverMenu();
   }
 
   if (document.readyState === "loading") {

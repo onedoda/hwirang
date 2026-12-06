@@ -1,0 +1,28 @@
+/**
+ * 구름 드리프트 애니 자산
+ * 마크업: .clouds (배경 위 오버레이)
+ * 낮 꽃밭 등에서만 보이게 하려면 부모 data-bg 로 제어
+ */
+.clouds {
+  position: absolute;
+  inset: 0 -20% 55% -20%;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 18% 10% at 20% 40%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 22% 12% at 55% 30%, rgba(255, 255, 255, 0.5), transparent 70%),
+    radial-gradient(ellipse 16% 9% at 82% 45%, rgba(255, 255, 255, 0.45), transparent 70%);
+  animation: cloud-drift 28s linear infinite;
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+  transition: opacity 0.35s ease;
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clouds { animation: none !important; }
+}

@@ -1,0 +1,75 @@
+/**
+ * 방울이 레이어 애니 자산
+ * 소스: 캐릭터/왕관 안쓴 방울이_크래용.jpg + 캐릭터/방울이 왕관_크래용.jpg
+ * 마크업: .banguli > .banguli-body + .banguli-crown
+ * 이미지: assets/layer_banguli.png, assets/layer_banguli_crown.png
+ *
+ * 왕관: 이마 앞으로 흘러내리되 눈은 가리지 않음 → 고개 튕겨 다시 쓰기
+ */
+.banguli {
+  transform-origin: 40% 80%;
+  animation: banguli-lean 4.2s ease-in-out infinite;
+}
+
+.banguli-body {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 19.9% 54.4%;
+  animation: banguli-head-flick 5.6s ease-in-out infinite;
+}
+
+.banguli-crown {
+  position: absolute;
+  left: 4.558%;
+  top: 1.241%;
+  width: 30.718%;
+  height: auto;
+  z-index: 3;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  transform-origin: 50% 92%;
+  will-change: transform;
+  animation: banguli-crown-slip 5.6s ease-in-out infinite;
+}
+
+.banguli.dragging,
+.banguli.dragging .banguli-body,
+.banguli.dragging .banguli-crown {
+  animation: none !important;
+}
+
+@keyframes banguli-lean {
+  0%, 55%, 100% { transform: rotate(0deg) translate(0, 0); }
+  70% { transform: rotate(-5deg) translate(1%, 1%); }
+  85% { transform: rotate(-2deg) translate(0.5%, 0); }
+}
+
+/* 이마 앞으로 살짝 — 눈 위까지만 (과도한 하강 금지) */
+@keyframes banguli-crown-slip {
+  0%, 36%, 100% { transform: translate(0, 0) rotate(0deg); }
+  48% { transform: translate(1.5%, 3.5%) rotate(-8deg); }
+  58% { transform: translate(2.2%, 6%) rotate(-12deg); }
+  64% { transform: translate(2.8%, 7.5%) rotate(-14deg); }
+  68% { transform: translate(-1%, -2%) rotate(4deg); }
+  74% { transform: translate(0.4%, 0.8%) rotate(-1deg); }
+  80% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes banguli-head-flick {
+  0%, 60%, 100% { transform: rotate(0deg) translate(0, 0); }
+  64% { transform: rotate(-9deg) translate(-1.2%, -1.8%); }
+  68% { transform: rotate(5deg) translate(0.6%, 0.4%); }
+  74% { transform: rotate(0deg) translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banguli,
+  .banguli-body,
+  .banguli-crown {
+    animation: none !important;
+  }
+}

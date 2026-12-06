@@ -1,0 +1,80 @@
+/**
+ * 방울이 레이어 애니 자산
+ * 소스: 캐릭터/왕관 안쓴 방울이_크래용.jpg + 캐릭터/방울이 왕관_크래용.jpg
+ * 마크업: .banguli > .banguli-body + .banguli-crown
+ * 이미지: assets/layer_banguli.png, assets/layer_banguli_crown.png
+ *
+ * 왕관: 머리 꼭대기 자연 안착 → 왼쪽으로 기울며 하단이 왼눈 앞 → 고개 튕겨 다시 쓰기
+ */
+.banguli {
+  transform-origin: 40% 80%;
+  animation: banguli-lean 4.2s ease-in-out infinite;
+}
+
+.banguli-body {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 19.9% 54.4%;
+  animation: banguli-head-flick 5.6s ease-in-out infinite;
+}
+
+.banguli-crown {
+  position: absolute;
+  /* 머리 꼭대기(≈19.9%)에 중심 — 머리에 살짝 걸치게 안착 */
+  left: 0.9%;
+  top: 3.2%;
+  width: 38%;
+  height: auto;
+  z-index: 3;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  /* 왕관 하단(보석) 근처 — 기울이면 하단이 왼눈 앞으로 스윙 */
+  transform-origin: 40% 78%;
+  will-change: transform;
+  animation: banguli-crown-slip 5.6s ease-in-out infinite;
+}
+
+.banguli.dragging,
+.banguli.dragging .banguli-body,
+.banguli.dragging .banguli-crown {
+  animation: none !important;
+}
+
+@keyframes banguli-lean {
+  0%, 55%, 100% { transform: rotate(0deg) translate(0, 0); }
+  70% { transform: rotate(-5deg) translate(1%, 1%); }
+  85% { transform: rotate(-2deg) translate(0.5%, 0); }
+}
+
+/*
+ * 왼쪽으로 기울여 흘림 — 왕관 하단이 왼쪽 눈「앞」에 오고 눈동자는 가리지 않음
+ */
+@keyframes banguli-crown-slip {
+  0%, 30%, 100% { transform: translate(0, 0) rotate(0deg); }
+  40% { transform: translate(-8%, 8%) rotate(-16deg); }
+  50% { transform: translate(-15%, 16%) rotate(-28deg); }
+  /* 피크: 좌로 기울여 왕관 하단이 왼쪽 눈 바로 앞 */
+  60% { transform: translate(-21%, 24%) rotate(-42deg); }
+  66% { transform: translate(3%, -5%) rotate(10deg); }
+  72% { transform: translate(0.4%, 1%) rotate(-2deg); }
+  78% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes banguli-head-flick {
+  0%, 56%, 100% { transform: rotate(0deg) translate(0, 0); }
+  60% { transform: rotate(-12deg) translate(-1.6%, -2.4%); }
+  66% { transform: rotate(7deg) translate(0.8%, 0.6%); }
+  72% { transform: rotate(0deg) translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banguli,
+  .banguli-body,
+  .banguli-crown {
+    animation: none !important;
+  }
+}

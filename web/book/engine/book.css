@@ -1,0 +1,138 @@
+:root {
+  --phone-w: min(100vw, calc(100vh * 9 / 16));
+  --phone-h: min(100vh, calc(100vw * 16 / 9));
+  --book-caption-bg: rgba(255, 252, 245, 0.88);
+  --book-caption-text: #3a2f28;
+  --book-nav: #e889b0;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --phone-w: min(100vw, calc(100dvh * 9 / 16));
+    --phone-h: min(100dvh, calc(100vw * 16 / 9));
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #111;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  font-family: "Poor Story", "Gamja Flower", sans-serif;
+}
+
+@supports (height: 100dvh) {
+  html, body { height: 100dvh; }
+}
+
+.phone {
+  position: relative;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  background: #cfe8f5;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.4);
+  touch-action: none;
+  user-select: none;
+}
+
+.book-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.book-layer {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.book-layer[data-role="bg"] {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.book-layer[data-role="char"],
+.book-layer[data-draggable="true"] {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.book-layer img,
+img.book-layer {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.book-caption {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 5.5%;
+  z-index: 50;
+  padding: 0.75rem 0.9rem;
+  border-radius: 1rem;
+  background: var(--book-caption-bg);
+  color: var(--book-caption-text);
+  font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+  line-height: 1.45;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(60, 40, 30, 0.12);
+}
+
+.book-nav {
+  position: absolute;
+  top: 2.4%;
+  z-index: 60;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  border: 2px solid color-mix(in srgb, var(--book-nav) 55%, white);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--book-nav);
+  font-size: 1.25rem;
+  line-height: 1;
+  backdrop-filter: blur(2px);
+}
+
+.book-nav-prev { left: 3.5%; }
+.book-nav-next { right: 3.5%; }
+
+.book-nav[hidden] { display: none; }
+
+.book-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: #fff;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.5;
+  background: #2a3340;
+}
+
+.book-empty a {
+  color: #ffb6d5;
+}

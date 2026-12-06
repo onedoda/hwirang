@@ -1,6 +1,6 @@
 /* 토리와 친구들 — 타이틀 애니 자산 (재사용 모듈) */
 .tti-root {
-  --tti-loop: 6.4s;
+  --tti-loop: 4.8s;
   position: relative;
   width: 100%;
   aspect-ratio: 663 / 270;
@@ -85,11 +85,12 @@
 }
 
 @keyframes tti-yoni-cycle {
-  0%, 38% { transform: rotate(0deg) scale(1) translate(0, 0); }
-  42% { transform: rotate(-4deg) scale(1.03, 1.02) translate(-1%, 1%); }
-  48% { transform: rotate(3deg) scale(0.98, 1.01) translate(1%, -1%); }
-  54% { transform: rotate(-1.5deg) scale(1.01) translate(0, 0); }
-  58%, 100% { transform: rotate(0deg) scale(1) translate(0, 0); }
+  0%, 34% { transform: rotate(0deg) scale(1) translate(0, 0); }
+  38% { transform: rotate(-9deg) scale(1.07, 1.04) translate(-3%, 3%); }
+  43% { transform: rotate(8deg) scale(0.95, 1.05) translate(3%, -2%); }
+  48% { transform: rotate(-5deg) scale(1.04, 0.98) translate(-2%, 2%); }
+  52% { transform: rotate(3deg) scale(1.01) translate(1%, -1%); }
+  56%, 100% { transform: rotate(0deg) scale(1) translate(0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

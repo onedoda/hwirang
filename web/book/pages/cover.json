@@ -1,0 +1,9 @@
+{
+  "id": "cover",
+  "kind": "custom",
+  "title": "표지",
+  "url": "/",
+  "next": null,
+  "prev": null,
+  "notes": "표지는 특수 연출(타이틀 모프·왕관·귀·윙크·배경 스와이프·햇님)이라 루트 index.html 맞춤 구현. 동화 본문은 kind:scene JSON으로 추가."
+}

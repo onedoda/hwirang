@@ -42,7 +42,7 @@ html, body {
   touch-action: none;
 }
 
-.layer, .title-stage, .part {
+.layer, .part {
   position: absolute;
   pointer-events: none;
   user-select: none;
@@ -63,16 +63,27 @@ html, body {
   z-index: 30;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
 }
+.char.dragging .banguli-body,
+.char.dragging .banguli-crown,
+.char.dragging .tori-ear,
+.char.dragging .yoni-wink {
+  animation: none !important;
+}
+
+.phone,
+.bg-wrap {
+  --night: 0;
+}
 
 .bg-wrap {
   inset: 0;
   pointer-events: auto;
-  touch-action: pan-y;
-  cursor: grab;
+  touch-action: none;
+  cursor: default;
   z-index: 1;
 }
-.bg-wrap:active { cursor: grabbing; }
 
+/* 낮/밤 하늘 교차 — --night 0=낮 · 1=밤 (햇님/달님 승강 연동) */
 .bg-layer {
   position: absolute;
   inset: 0;
@@ -83,66 +94,125 @@ html, body {
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transition: opacity 0.45s ease;
+  transition: none;
   z-index: 0;
 }
-.bg-layer.is-active {
-  opacity: 1;
+.bg-layer.is-sky-day {
+  opacity: calc(1 - var(--night));
+  z-index: 0;
+}
+.bg-layer.is-sky-night {
+  opacity: var(--night);
   z-index: 1;
 }
 
-.bg-hint {
+/* 표지 공통 필 버튼 (시작하기·메뉴) */
+.cover-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: clamp(13px, 3.4vw, 16px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #4a3428;
+  padding: 0.45em 1.1em;
+  border-radius: 999px;
+  border: 2.5px solid #5c3d2e;
+  background: rgba(255, 252, 245, 0.82);
+  box-shadow: 1px 2px 0 rgba(92, 61, 46, 0.15);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+.cover-btn:active:not(.is-disabled):not(:disabled) {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.95);
+}
+.cover-btn.is-disabled,
+.cover-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* 타이틀 + 시작하기 */
+.title-block {
   position: absolute;
   left: 50%;
-  bottom: 3.2%;
+  top: 10.2%;
+  width: 92%;
   transform: translateX(-50%);
-  z-index: 2;
-  padding: 0.35em 0.75em;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.45);
-  color: rgba(60, 45, 30, 0.7);
-  font-size: clamp(10px, 2.6vw, 12px);
-  letter-spacing: -0.02em;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55em;
   pointer-events: none;
-  opacity: 0.85;
-  transition: opacity 0.6s ease;
 }
-.bg-wrap.is-hint-hidden .bg-hint {
-  opacity: 0;
+.title-block .cover-btn {
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
 }
 
-/* 구름: 낮 꽃밭 배경에서만 */
-.clouds {
+/* 시작 메뉴 오버레이 */
+.cover-menu {
   position: absolute;
-  inset: 0 -20% 55% -20%;
-  z-index: 2;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+.cover-menu[hidden] {
+  display: none !important;
+}
+.cover-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: rgba(40, 28, 18, 0.28);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.cover-menu-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7em;
+  width: min(72%, 240px);
+  pointer-events: auto;
+}
+.cover-menu-panel .cover-btn {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 구름은 하늘 그림에 구움 — CSS 오버레이 구름은 끄기(대칭 중복 방지) */
+.bg-wrap .clouds {
+  opacity: 0 !important;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 18% 10% at 20% 40%, rgba(255, 255, 255, 0.55), transparent 70%),
-    radial-gradient(ellipse 22% 12% at 55% 30%, rgba(255, 255, 255, 0.5), transparent 70%),
-    radial-gradient(ellipse 16% 9% at 82% 45%, rgba(255, 255, 255, 0.45), transparent 70%);
-  animation: cloud-drift 28s linear infinite;
-  opacity: 0.55;
-  mix-blend-mode: soft-light;
-  transition: opacity 0.35s ease;
-}
-.bg-wrap:not([data-bg="meadow"]) .clouds {
-  opacity: 0;
 }
 
-@keyframes cloud-drift {
-  from { transform: translateX(-6%); }
-  to { transform: translateX(6%); }
-}
-
-/* 캐릭터 — 원본 표지처럼 방울이(좌) / 토리(중) 겹침 최소화 */
+/* 표지 배치만 — 루프 애니는 web/anims/{banguli,tori,yoni}/ */
+/* 캐릭터는 잔디·지평선(3–4) 위 */
 .banguli {
   left: 8%;
   top: 50%;
   width: 32%;
   height: auto;
-  transform-origin: 40% 80%;
-  animation: banguli-lean 4.2s ease-in-out infinite;
   z-index: 5;
 }
 
@@ -151,9 +221,7 @@ html, body {
   top: 42%;
   width: 46%;
   height: auto;
-  transform-origin: 50% 85%;
-  animation: tori-breathe 3.6s ease-in-out infinite;
-  z-index: 4;
+  z-index: 5;
 }
 
 .yoni {
@@ -161,36 +229,28 @@ html, body {
   top: 72%;
   width: 44%;
   height: auto;
-  transform-origin: 40% 60%;
-  animation: yoni-slow 4.8s ease-in-out infinite;
-  z-index: 3;
+  z-index: 5;
 }
 
-@keyframes banguli-lean {
-  /* 살짝만 기울여 화면 밖으로 안 나가게 */
-  0%, 55%, 100% { transform: rotate(0deg) translate(0, 0); }
-  70% { transform: rotate(-5deg) translate(1%, 1%); }
-  85% { transform: rotate(-2deg) translate(0.5%, 0); }
+.char-sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
-@keyframes tori-breathe {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-1.2%) scale(1.015); }
-}
-
-@keyframes yoni-slow {
-  0%, 100% { transform: rotate(0deg) scaleX(1); }
-  40% { transform: rotate(-2deg) scaleX(1.03); }
-  70% { transform: rotate(2deg) scaleX(0.98); }
-}
+/* 햇님·달님·지평선 앞면 — web/anims/sun-moon/ */
 
 /* 타이틀 마운트 슬롯 — 실제 애니는 title 모듈 */
 .title-stage {
-  left: 50%;
-  top: 7.2%;
-  width: 92%;
-  transform: translateX(-50%);
-  z-index: 6;
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  transform: none;
+  z-index: 0;
   overflow: visible;
   pointer-events: none;
 }
@@ -198,8 +258,17 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .clouds,
   .banguli,
+  .banguli-body,
+  .banguli-crown,
   .tori,
-  .yoni {
+  .tori-ear,
+  .yoni,
+  .yoni-wink,
+  .sun-face,
+  .sun-spark,
+  .moon-face,
+  .moon-spark {
     animation: none !important;
   }
+  .yoni-wink { opacity: 0; }
 }

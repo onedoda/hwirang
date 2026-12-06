@@ -1,0 +1,31 @@
+{
+  "id": "pXX",
+  "kind": "scene",
+  "title": "장면 제목",
+  "text": "아이에게 읽어 줄 한두 문장.",
+  "prev": "cover",
+  "next": null,
+  "assetBase": "./assets/pXX/",
+  "layers": [
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
+    {
+      "id": "banguli",
+      "src": "banguli.png",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 18, "top": 52, "width": 36 },
+      "anims": ["breathe", "tilt-sniff"],
+      "draggable": true,
+      "sfx": "banguli"
+    }
+  ],
+  "caption": {
+    "align": "bottom",
+    "style": "soft"
+  }
+}

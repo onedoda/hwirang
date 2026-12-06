@@ -14,11 +14,11 @@
     gems: { l: 0.33333333, t: 0.2037037, w: 0.15535445, h: 0.15925926 },
   };
 
-  const TITLE_LOOP_MS = 6400;
-  const T_MORPH_IN0 = 0.08;
-  const T_MORPH_IN1 = 0.24;
-  const T_HOLD_END = 0.72;
-  const T_MORPH_OUT1 = 0.86;
+  const TITLE_LOOP_MS = 4800;
+  const T_MORPH_IN0 = 0.04;
+  const T_MORPH_IN1 = 0.16;
+  const T_HOLD_END = 0.66;
+  const T_MORPH_OUT1 = 0.8;
 
   function joinUrl(base, file) {
     if (!base) return file;
@@ -64,43 +64,45 @@
     const p = Math.min(1, Math.max(0, progress));
     const join = 36;
     const flatten = 1 - p;
-    // 위쪽 ㅌ·ㄹ을 덮지 않도록 굽힘 진폭을 슬롯 안에 제한
-    const amp = sh * 0.16 * flatten;
+    // 평평할 때 아래로 펴고, 미소일 때 끝획을 더 위로 올려 대비를 키움
+    // (위쪽 ㅌ·ㄹ은 슬롯 overflow:hidden + join 이하만 이동으로 보호)
+    const downAmp = sh * 0.22 * flatten;
+    const upAmp = sh * 0.18 * p;
 
     ctx.imageSmoothingEnabled = true;
     ctx.clearRect(0, 0, Math.ceil(outW) + 2, Math.ceil(outH) + 2);
 
-    // 원본 입꼬리(또는 거의 동일)는 통짜로 — 잔상 없음
-    if (flatten < 0.025) {
+    if (downAmp < 0.5 && upAmp < 0.5) {
       ctx.drawImage(smile, 0, 0, outW, outH);
       return;
     }
 
     // 정수 열 이동만 사용 (서브픽셀 이중기록 → 검은/흰 잔상 방지)
-    // 아래쪽으로 펴지게 해서 위 글자를 가리지 않음
-    const pad = Math.ceil(amp) + 2;
+    const upPad = Math.ceil(upAmp) + 2;
+    const downPad = Math.ceil(downAmp) + 2;
     const off = document.createElement("canvas");
     off.width = sw;
-    off.height = sh + pad;
+    off.height = sh + upPad + downPad;
     const octx = off.getContext("2d", { willReadFrequently: true });
     octx.clearRect(0, 0, off.width, off.height);
-    octx.drawImage(smile, 0, 0);
-    const src = octx.getImageData(0, 0, sw, sh);
+    octx.drawImage(smile, 0, upPad);
+    const src = octx.getImageData(0, upPad, sw, sh);
     const srcData = src.data;
     const dstImg = octx.createImageData(sw, off.height);
     const dst = dstImg.data;
 
     for (let x = 0; x < sw; x++) {
       const u = sw <= 1 ? 0 : (x / (sw - 1)) * 2 - 1;
-      const bend = Math.pow(Math.abs(u), 2.2);
-      const shift = Math.round(amp * bend);
+      // 끝으로 갈수록 더 크게 (입꼬리 강조)
+      const bend = Math.pow(Math.abs(u), 1.85);
+      const shift = Math.round((downAmp - upAmp) * bend);
       for (let y = 0; y < sh; y++) {
         const si = (y * sw + x) * 4;
         if (srcData[si + 3] < 8) continue;
         let w = 0;
         if (y >= join) w = 1;
         else if (y >= join - 3) w = (y - (join - 3)) / 3;
-        const yy = y + Math.round(shift * w);
+        const yy = y + upPad + Math.round(shift * w);
         if (yy < 0 || yy >= off.height) continue;
         const di = (yy * sw + x) * 4;
         // 덮어쓰기(블렌드 없음) — 잔상/이중 외곽선 방지
@@ -113,8 +115,8 @@
 
     octx.clearRect(0, 0, off.width, off.height);
     octx.putImageData(dstImg, 0, 0);
-    // 슬롯 높이에 맞춰 위는 고정, 늘어난 아래는 잘림(overflow:hidden)
-    ctx.drawImage(off, 0, 0, sw, sh, 0, 0, outW, outH);
+    // 슬롯 높이에 맞춰 위는 고정, 위/아래 여분은 잘림(overflow:hidden)
+    ctx.drawImage(off, 0, upPad, sw, sh, 0, 0, outW, outH);
   }
 
   function buildDom(assetBase) {

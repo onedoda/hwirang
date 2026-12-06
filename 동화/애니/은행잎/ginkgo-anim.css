@@ -1,0 +1,70 @@
+/**
+ * 은행잎 레이어 애니
+ * 마크업: .ginkgo-leaf > .ginkgo-leaf-face
+ * 이미지: assets/layer_ginkgo_leaf.png
+ * 드래그·걸기: ToriGinkgoAnim.mount(...)
+ *
+ * 나무에 달림(.is-hung) → 흔들흔들
+ * 잔디에 떨어짐(.is-fallen) / 드래그 중 → 애니 정지
+ */
+.ginkgo-leaf {
+  position: absolute;
+  left: 90%;
+  top: 48%;
+  width: 8%;
+  transform: translateX(-50%);
+  /* 걸림: 나무 앞(캐릭터와 비슷). 낙하: 잔디 위·캐릭터 뒤 */
+  z-index: 6;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: grab;
+  touch-action: none;
+  transform-origin: 50% 4%;
+}
+
+.ginkgo-leaf.is-fallen:not(.dragging) {
+  z-index: 4; /* horizon-front(4)와 동일층 · DOM상 잔디 다음 → 잔디 위, 캐릭터(5) 뒤 */
+}
+
+.ginkgo-leaf-face {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.ginkgo-leaf.is-hung:not(.dragging) {
+  animation: ginkgo-sway 2.8s ease-in-out infinite;
+}
+
+.ginkgo-leaf.dragging {
+  cursor: grabbing;
+  animation: none !important;
+  z-index: 30 !important;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+  transition: none !important;
+}
+
+.ginkgo-leaf.is-falling {
+  transition: top 0.45s cubic-bezier(0.33, 0.9, 0.4, 1),
+              left 0.35s ease-out;
+}
+
+.ginkgo-leaf.is-snapping {
+  transition: top 0.4s cubic-bezier(0.34, 1.35, 0.64, 1),
+              left 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+@keyframes ginkgo-sway {
+  0%, 100% { transform: translateX(-50%) rotate(-7deg); }
+  50% { transform: translateX(-50%) rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ginkgo-leaf.is-hung {
+    animation: none !important;
+  }
+}

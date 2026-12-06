@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>방울이 애니 미리보기</title>
+  <link rel="stylesheet" href="./banguli-anim.css?v=m194" />
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #9fd0ff;
+      display: grid;
+      place-items: center;
+      font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    }
+    .stage {
+      width: min(92vw, 420px);
+      aspect-ratio: 9 / 16;
+      background: linear-gradient(#8ec8ff, #c8e8ff 40%, #b8e0a8);
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,.18);
+    }
+    .banguli {
+      position: absolute;
+      left: 12%;
+      top: 42%;
+      width: 70%;
+    }
+    .note {
+      position: absolute;
+      left: 0; right: 0; bottom: 18px;
+      text-align: center;
+      color: #345;
+      font-size: 13px;
+      opacity: .75;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="banguli">
+      <img class="banguli-body" src="./assets/layer_banguli.png" alt="방울이" />
+      <img class="banguli-crown" src="./assets/layer_banguli_crown.png" alt="" />
+    </div>
+    <p class="note">왕관 흘러내림 → 고개 튕김</p>
+  </div>
+</body>
+</html>

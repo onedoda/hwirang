@@ -1,0 +1,66 @@
+/**
+ * 요니 레이어 애니 자산
+ * 마크업: .yoni > .char-sprite(or img) + .yoni-wink
+ * 이미지: assets/layer_yoni.png, assets/layer_yoni_wink.png
+ */
+.yoni {
+  transform-origin: 40% 60%;
+  animation: yoni-slow 4.8s ease-in-out infinite;
+}
+
+.yoni-wink {
+  position: absolute;
+  left: 88.02%;
+  top: 32.61%;
+  width: 9.47%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  opacity: 0;
+  transform-origin: 50% 55%;
+  /* 빈도↑(짧은 루프) · 윙크 자체는 천천히 */
+  animation: yoni-wink-cycle 2.2s ease-in-out infinite;
+}
+
+.yoni.dragging,
+.yoni.dragging .yoni-wink {
+  animation: none !important;
+}
+
+@keyframes yoni-slow {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  40% { transform: rotate(-2deg) scaleX(1.03); }
+  70% { transform: rotate(2deg) scaleX(0.98); }
+}
+
+@keyframes yoni-wink-cycle {
+  0%, 48%, 82%, 100% {
+    opacity: 0;
+    transform: scaleY(0.35) scaleX(0.92);
+  }
+  54% {
+    opacity: 1;
+    transform: scaleY(0.75) scaleX(0.96);
+  }
+  60%, 68% {
+    opacity: 1;
+    transform: scaleY(1) scaleX(1);
+  }
+  64% {
+    opacity: 1;
+    transform: scaleY(1.05) scaleX(1.02);
+  }
+  74% {
+    opacity: 0.55;
+    transform: scaleY(0.55) scaleX(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yoni,
+  .yoni-wink {
+    animation: none !important;
+  }
+  .yoni-wink { opacity: 0; }
+}

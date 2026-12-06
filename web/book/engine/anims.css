@@ -1,0 +1,71 @@
+/* 동화 scene 페이지용 공통 미세 애니 레시피.
+   표지·특수 연출(왕관 미끄러짐·귀 띠용·ㅗ 모프·햇님달님 등)은
+   `동화/애니/` · `web/anims/` 레이어 패키지를 쓰고 여기 넣지 않음. */
+
+@keyframes book-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2%); }
+}
+
+@keyframes book-tilt-sniff {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-3.5deg); }
+  55% { transform: rotate(-2.2deg); }
+}
+
+@keyframes book-wiggle {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(0.6%) rotate(1.2deg); }
+  75% { transform: translateX(-0.6%) rotate(-1.2deg); }
+}
+
+@keyframes book-cloud {
+  0% { transform: translateX(-4%); }
+  100% { transform: translateX(8%); }
+}
+
+@keyframes book-sparkle {
+  0%, 100% { opacity: 0.35; filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(1.25); }
+}
+
+.book-layer.anim-breathe {
+  animation: book-breathe 3.2s ease-in-out infinite;
+}
+
+.book-layer.anim-tilt-sniff {
+  transform-origin: 50% 80%;
+  animation: book-tilt-sniff 4.5s ease-in-out infinite;
+}
+
+.book-layer.anim-wiggle,
+.book-layer.anim-wiggle-slow {
+  transform-origin: 50% 70%;
+  animation: book-wiggle 5.5s ease-in-out infinite;
+}
+
+.book-layer.anim-wiggle-slow {
+  animation-duration: 7.5s;
+}
+
+.book-layer.anim-cloud-drift {
+  animation: book-cloud 48s linear infinite alternate;
+  will-change: transform;
+}
+
+.book-layer.anim-sparkle {
+  animation: book-sparkle 2.4s ease-in-out infinite;
+}
+
+.book-layer.dragging {
+  animation: none !important;
+  z-index: 40 !important;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-layer[class*="anim-"] {
+    animation: none !important;
+  }
+}

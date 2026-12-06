@@ -1172,9 +1172,9 @@
         const leafH = Math.max(1, oBottom - oTop);
         const tipY = oTop + leafH * 0.08;
         const fallen = el.classList.contains("is-fallen");
-        // 걸려 있을 때 오른쪽 잘림 방지 — 문구를 왼쪽으로 살짝
+        // 걸려 있을 때: 잎 바로 위·살짝 오른쪽 (문구+돼지꼬리)
         let tipX = ox;
-        if (!fallen) tipX = Math.min(ox - 7, 100 - bw * 0.58);
+        if (!fallen) tipX = Math.min(ox + 3, 100 - bw * 0.52);
         tipX = Math.min(92, Math.max(8, tipX));
         say.style.left = `${tipX}%`;
         say.style.top = `${tipY}%`;

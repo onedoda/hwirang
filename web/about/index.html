@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>작가 소개 — 토리와 친구들</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" />
+  <link rel="stylesheet" href="../anims/banguli/banguli-anim.css?v=a4" />
+  <link rel="stylesheet" href="../anims/tori/tori-anim.css?v=a4" />
+  <link rel="stylesheet" href="../anims/yoni/yoni-anim.css?v=a4" />
+  <link rel="stylesheet" href="../anims/clouds/cloud-drift.css?v=a4" />
+  <link rel="stylesheet" href="../stage.css?v=m225" />
+  <link rel="stylesheet" href="./styles.css?v=a8" />
+</head>
+<body>
+  <main class="phone about-body" id="about">
+    <div class="about-stage" aria-hidden="true">
+      <img class="about-sky" src="../assets/layer_meadow_sky.jpg?v=m221" alt="" decoding="async" draggable="false" />
+      <div class="clouds about-clouds"></div>
+      <img class="about-sun" src="../assets/layer_sun.png?v=m221" alt="" decoding="async" draggable="false" />
+      <img class="about-ground" src="../assets/layer_meadow_ground.png?v=m221" alt="" decoding="async" draggable="false" />
+      <img class="about-leaf about-leaf-a" src="../assets/layer_ginkgo_leaf.png?v=m221" alt="" decoding="async" draggable="false" />
+      <img class="about-leaf about-leaf-b" src="../assets/layer_ginkgo_leaf.png?v=m221" alt="" decoding="async" draggable="false" />
+    </div>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <div class="about-scroll">
+      <div class="top-bar">
+        <a class="back-link" href="/" aria-label="표지로"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6 L10 16 L20 26" /><path d="M11 16 H26" /></svg></a>
+        <span style="width:4.5em" aria-hidden="true"></span>
+      </div>
+
+      <h1 class="about-title">작가 소개</h1>
+      <p class="about-lead">휘랑이 가족이 함께 만든<br />「토리와 친구들」이야.<br />그림도, 이야기도, 움직이는 친구들도<br />셋이서 하나씩 만들었지!</p>
+
+      <section class="about-card is-hwirang" aria-labelledby="who-hwirang">
+        <div class="card-deco" aria-hidden="true">
+          <div class="about-char banguli is-mini">
+            <img class="banguli-body" src="../assets/layer_banguli.png?v=m221" alt="" draggable="false" decoding="async" />
+            <img class="banguli-crown" src="../assets/layer_banguli_crown.png?v=m221" alt="" draggable="false" decoding="async" />
+          </div>
+        </div>
+        <h2 class="about-name" id="who-hwirang">휘랑이</h2>
+        <p class="about-meta">22년생 · 5살</p>
+        <p class="about-body">토리랑 방울이랑 요니는 휘랑이가 직접 그리고, 이름도 붙여 준 <strong>상상 속 친구</strong>야.</p>
+        <p class="about-body">친구들이 무슨 일을 하는지도 휘랑이가 머릿속으로 상상해서 이야기를 만들고 있어.</p>
+        <p class="about-body">그 친구들을 보고 아빠가 인형으로, 또 화면 속 캐릭터로 만들어 주었어.</p>
+      </section>
+
+      <section class="about-card is-dad" aria-labelledby="who-dad">
+        <div class="card-deco" aria-hidden="true">
+          <div class="about-char tori is-mini">
+            <img class="tori-ear tori-ear-l" src="../assets/layer_tori_ear_l.png?v=m221" alt="" draggable="false" decoding="async" />
+            <img class="tori-ear tori-ear-r" src="../assets/layer_tori_ear_r.png?v=m221" alt="" draggable="false" decoding="async" />
+            <img class="tori-face" src="../assets/layer_tori.png?v=m221" alt="" draggable="false" decoding="async" />
+          </div>
+        </div>
+        <h2 class="about-name" id="who-dad">아빠</h2>
+        <p class="about-body">휘랑이의 상상 속 친구를 <strong>인형</strong>으로 만들고,</p>
+        <p class="about-body">웹페이지 안에서 <strong>살짝살짝 움직이는 캐릭터</strong>로도 만들어 줄 거야.</p>
+        <p class="about-body">딸이 그린 마음을 손으로, 화면으로 옮겨 주는 사람이야.</p>
+      </section>
+
+      <section class="about-card is-mom" aria-labelledby="who-mom">
+        <div class="card-deco" aria-hidden="true">
+          <div class="about-char yoni is-mini">
+            <img src="../assets/layer_yoni.png?v=m221" alt="" draggable="false" decoding="async" />
+            <img class="yoni-wink" src="../assets/layer_yoni_wink.png?v=m221" alt="" draggable="false" decoding="async" />
+          </div>
+        </div>
+        <h2 class="about-name" id="who-mom">엄마</h2>
+        <p class="about-body">토리와 친구들의 이야기를 <strong>예쁜 목소리</strong>로 읽어 줄 거야.</p>
+        <p class="about-body">귀로 들으면 친구들이 더 가까이 온 것처럼 느껴질 거야.</p>
+      </section>
+
+      <div class="closing-wrap">
+        <p class="about-closing">그림은 휘랑이, 손과 화면은 아빠, 목소리는 엄마.<br />셋이 함께라서 「토리와 친구들」이 태어났어.</p>
+      </div>
+    </div>
+  </main>
+  <script src="./main.js?v=a4"></script>
+</body>
+</html>

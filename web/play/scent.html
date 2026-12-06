@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>꽃향기 따라가기 — 같이 놀기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" />
+  <link rel="stylesheet" href="../stage.css?v=m225" />
+  <link rel="stylesheet" href="./styles.css?v=p27" />
+  <link rel="stylesheet" href="./games.css?v=p27" />
+</head>
+<body>
+  <main class="phone game-phone" id="game">
+    <div class="game-stage" id="stage">
+      <img class="game-bg" src="../assets/layer_meadow_sky.jpg?v=m221" alt="" draggable="false" decoding="async" />
+      <img class="game-ground" src="../assets/layer_meadow_ground.png?v=m221" alt="" draggable="false" decoding="async" />
+
+      <div class="game-hud">
+        <div class="game-top">
+          <a class="back-link" href="./" aria-label="같이 놀기로"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6 L10 16 L20 26" /><path d="M11 16 H26" /></svg></a>
+          <div class="game-title">꽃향기 따라가기</div>
+          <span style="width:2.1em" aria-hidden="true"></span>
+        </div>
+        <div class="game-status" id="status">향기 나는 꽃을 눌러 봐</div>
+        <div class="game-dots" id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="scent-flowers" id="flowers"></div>
+
+      <div class="char-slot scent-banguli" id="banguli">
+        <img class="banguli-body" src="../assets/layer_banguli.png?v=m221" alt="방울이" draggable="false" />
+        <img class="banguli-crown" src="../assets/layer_banguli_crown.png?v=m221" alt="" draggable="false" aria-hidden="true" />
+      </div>
+    </div>
+
+    <div class="game-overlay" id="overlay" hidden>
+      <div class="game-card">
+        <h2 id="overlayTitle">잘했어!</h2>
+        <p id="overlayText">방울이가 꽃향기를 잔뜩 맡았어</p>
+        <button type="button" class="play-btn" id="againBtn">한 번 더</button>
+        <a class="play-btn" href="./">다른 놀이</a>
+      </div>
+    </div>
+  </main>
+  <script src="./sfx.js?v=p3"></script>
+  <script src="./main.js?v=p3"></script>
+  <script src="./scent.js?v=p12"></script>
+</body>
+</html>

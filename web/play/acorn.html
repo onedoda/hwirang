@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>도토리 모으기 — 같이 놀기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" />
+  <link rel="stylesheet" href="../stage.css?v=m225" />
+  <link rel="stylesheet" href="./styles.css?v=p27" />
+  <link rel="stylesheet" href="./games.css?v=p27" />
+</head>
+<body>
+  <main class="phone game-phone" id="game">
+    <div class="game-stage" id="stage">
+      <img class="game-bg" src="../assets/layer_forest_sky.jpg?v=m221" alt="" draggable="false" decoding="async" />
+      <img class="game-ground" src="../assets/layer_forest_ground.png?v=m221" alt="" draggable="false" decoding="async" />
+
+      <div class="game-hud">
+        <div class="game-top">
+          <a class="back-link" href="./" aria-label="같이 놀기로"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6 L10 16 L20 26" /><path d="M11 16 H26" /></svg></a>
+          <div class="game-title">도토리 모으기</div>
+        </div>
+        <div class="game-status" id="status">토리를 움직여 도토리를 받아!</div>
+        <div class="game-dots" id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="acorn-field" id="field"></div>
+
+      <div class="acorn-player" id="player" style="left:36%" aria-label="바구니 든 토리">
+        <div class="acorn-basket" id="basket" data-count="0" aria-hidden="true"></div>
+        <div class="char-slot acorn-tori" id="tori">
+          <img class="tori-face" src="./assets/tori_basket.png?v=p16" alt="토리" draggable="false" decoding="async" />
+          <!-- 눈 위치: 좌 33.8%/41.9% · 우 64.7%/41.8% (527×917) -->
+          <svg class="tori-eyes tori-eyes-happy" viewBox="0 0 527 917" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <ellipse cx="178" cy="384" rx="22" ry="20" fill="#f7bc83" />
+            <ellipse cx="341" cy="383" rx="22" ry="20" fill="#f7bc83" />
+            <path d="M158 390 Q178 368 198 390" fill="none" stroke="#3a2418" stroke-width="7" stroke-linecap="round" />
+            <path d="M321 389 Q341 367 361 389" fill="none" stroke="#3a2418" stroke-width="7" stroke-linecap="round" />
+          </svg>
+          <svg class="tori-eyes tori-eyes-sad" viewBox="0 0 527 917" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <ellipse cx="178" cy="384" rx="22" ry="20" fill="#f7bc83" />
+            <ellipse cx="341" cy="383" rx="22" ry="20" fill="#f7bc83" />
+            <!-- > < -->
+            <path d="M164 370 L186 384 L164 398" fill="none" stroke="#3a2418" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M355 370 L333 383 L355 397" fill="none" stroke="#3a2418" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-overlay" id="overlay" hidden>
+      <div class="game-card">
+        <h2>도토리 가득!</h2>
+        <p>토리가 아주 기뻐해</p>
+        <button type="button" class="play-btn" id="againBtn">한 번 더</button>
+        <a class="play-btn" href="./">다른 놀이</a>
+      </div>
+    </div>
+  </main>
+  <script src="./sfx.js?v=p3"></script>
+  <script src="./main.js?v=p3"></script>
+  <script src="./acorn.js?v=p23"></script>
+</body>
+</html>

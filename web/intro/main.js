@@ -117,8 +117,16 @@
     if (w < 2 || h < 2) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const width = Math.min(vw, (vh * 9) / 16);
-      const height = (width * 16) / 9;
+      const cs = getComputedStyle(document.documentElement);
+      let width = parseFloat(cs.getPropertyValue("--phone-w"));
+      let height = parseFloat(cs.getPropertyValue("--phone-h"));
+      if (!(width >= 80 && height >= 120)) {
+        const landscape = vw > vh;
+        const maxW = vw >= 1280 ? 520 : vw >= 900 || (landscape && vw >= 740) ? 480 : vw;
+        const gutter = vw >= 700 || vw / vh >= 10 / 16 ? (vw >= 1280 ? 32 : vw >= 900 || (landscape && vw >= 740) ? 24 : 16) : 0;
+        width = Math.min(vw - 2 * gutter, ((vh - 2 * gutter) * 9) / 16, maxW);
+        height = (width * 16) / 9;
+      }
       phone.style.width = `${width}px`;
       phone.style.height = `${Math.min(height, vh)}px`;
     }

@@ -2,8 +2,12 @@
    폰트는 HTML <link>로 로드 (CSS @import 차단 제거, Gamja Flower 1종만) */
 
 :root {
-  --phone-w: min(100vw, calc(100vh * 9 / 16));
-  --phone-h: min(100vh, calc(100vw * 16 / 9));
+  /* 기본 = 친구 소개 허브 톤. 캐릭터 상세는 아래 html:has(.theme-*) 로 덮어씀 */
+  --stage-bg: #1a1410;
+  --stage-ambient-top: #d8eef8;
+  --stage-ambient-mid: #f5e8d0;
+  --stage-ambient-bot: #e8f5d8;
+  --stage-ambient-glow: rgba(255, 220, 200, 0.42);
   --ink: #4a3428;
   --ink-soft: #6b5344;
   --paper: #fff8f0;
@@ -16,30 +20,11 @@
   --text-body: clamp(18px, 4.6vw, 22px);
 }
 
-@supports (height: 100dvh) {
-  :root {
-    --phone-w: min(100vw, calc(100dvh * 9 / 16));
-    --phone-h: min(100dvh, calc(100vw * 16 / 9));
-  }
-}
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
-  width: 100%;
-  height: 100%;
-  background: #1a1410;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  overscroll-behavior: none;
-  -webkit-text-size-adjust: 100%;
   font-family: var(--font-hand);
   color: var(--ink);
-}
-
-@supports (height: 100dvh) {
-  html, body { height: 100dvh; }
 }
 
 /* SVG 필터 슬롯 (main.js가 주입) */
@@ -52,13 +37,7 @@ html, body {
 }
 
 .phone {
-  position: relative;
-  width: var(--phone-w);
-  height: var(--phone-h);
-  max-width: 100%;
-  max-height: 100%;
-  overflow: hidden;
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45);
+  background: var(--paper);
   touch-action: pan-y;
 }
 
@@ -139,6 +118,26 @@ html, body {
   -webkit-text-stroke: 0.28px rgba(74, 52, 40, 0.18);
   text-shadow: 0.4px 0.5px 0 rgba(74, 52, 40, 0.08);
   paint-order: stroke fill;
+}
+
+/* PC 가장자리 — 메인(.phone) 배경 그라데이션과 같은 톤 */
+html:has(.theme-banguli) {
+  --stage-ambient-top: #b8e4f5;
+  --stage-ambient-mid: #d7f0c8;
+  --stage-ambient-bot: #ffd6e8;
+  --stage-ambient-glow: rgba(255, 214, 120, 0.42);
+}
+html:has(.theme-tori) {
+  --stage-ambient-top: #c8e4b8;
+  --stage-ambient-mid: #e8d4a8;
+  --stage-ambient-bot: #d4a878;
+  --stage-ambient-glow: rgba(255, 210, 150, 0.4);
+}
+html:has(.theme-yoni) {
+  --stage-ambient-top: #e8f0ff;
+  --stage-ambient-mid: #fce8f2;
+  --stage-ambient-bot: #e8f8f0;
+  --stage-ambient-glow: rgba(200, 220, 255, 0.45);
 }
 
 /* ——— 테마별 크래용 배경 + 테두리 색 ——— */
@@ -457,7 +456,10 @@ html, body {
   height: auto;
   object-fit: contain;
 }
-.theme-banguli .hero-anim { width: 86%; }
+.theme-banguli .hero-anim {
+  width: 84%;
+  left: 5%; /* 왕관 미끄러짐이 원형 프레임 왼쪽으로 삐지지 않게 */
+}
 .theme-tori .hero-anim { width: 92%; }
 .theme-yoni .hero-anim { width: 96%; }
 

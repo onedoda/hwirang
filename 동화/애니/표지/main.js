@@ -554,7 +554,7 @@
     };
   }
 
-  function setupCharDrag(sfx) {
+  function setupCharDrag(sfx, coach) {
     const phone = document.getElementById("cover");
     if (!phone || !sfx) return;
 
@@ -629,15 +629,17 @@
     function onEnd() {
       if (!active) return;
       const key = active.dataset.char;
-      positions[key] = {
-        left: parseFloat(active.style.left),
-        top: parseFloat(active.style.top),
-      };
+      const left = parseFloat(active.style.left);
+      const top = parseFloat(active.style.top);
+      const moved =
+        Math.abs(left - originLeftPct) > 1.2 || Math.abs(top - originTopPct) > 1.2;
+      positions[key] = { left, top };
       saveCharPositions(positions);
       sfx.stopDrag();
       sfx.drop(key);
       active.classList.remove("dragging");
       active = null;
+      if (moved && coach && coach.onCharMoved) coach.onCharMoved();
     }
 
     chars.forEach((el) => {
@@ -659,7 +661,7 @@
     return "./assets/" + file.replace(/^\.\/assets\//, "").replace(/^\.\//, "");
   }
 
-  const V = "m221";
+  const V = "m251";
   /* 계절=은행잎, 낮밤=햇님/달님. 스와이프 배경전환 없음 */
   const SEASONS = {
     meadow: {
@@ -667,14 +669,68 @@
       daySky: resolveAssetUrl("layer_meadow_sky.jpg") + "?v=" + V,
       nightSky: resolveAssetUrl("layer_night_sky.jpg") + "?v=" + V,
       ground: resolveAssetUrl("layer_meadow_ground.png") + "?v=" + V,
+      /* PC 가장자리 — 하늘/잔디 가장자리 샘플 */
+      ambient: {
+        day: { top: "#26cbfc", mid: "#4ec8a8", bot: "#7ab510", glow: "rgba(255,248,220,0.34)" },
+        night: { top: "#082e7c", mid: "#0a3a58", bot: "#1e4018", glow: "rgba(120,160,255,0.22)" },
+      },
     },
     forest: {
       id: "forest",
       daySky: resolveAssetUrl("layer_forest_sky.jpg") + "?v=" + V,
       nightSky: resolveAssetUrl("layer_forest_night_sky.jpg") + "?v=" + V,
       ground: resolveAssetUrl("layer_forest_ground.png") + "?v=" + V,
+      ambient: {
+        day: { top: "#fcbf83", mid: "#e0b45a", bot: "#9ead14", glow: "rgba(255,230,180,0.36)" },
+        night: { top: "#082e7c", mid: "#1a3550", bot: "#2e3810", glow: "rgba(120,160,255,0.2)" },
+      },
     },
   };
+
+  function mixHex(a, b, t) {
+    const parse = (hex) => {
+      const h = String(hex || "").replace("#", "");
+      return [
+        parseInt(h.slice(0, 2), 16) || 0,
+        parseInt(h.slice(2, 4), 16) || 0,
+        parseInt(h.slice(4, 6), 16) || 0,
+      ];
+    };
+    const A = parse(a);
+    const B = parse(b);
+    const u = Math.min(1, Math.max(0, t));
+    return (
+      "#" +
+      A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join("")
+    );
+  }
+
+  function mixRgba(a, b, t) {
+    const parse = (s) => {
+      const m = String(s || "").match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)/i);
+      if (!m) return [255, 255, 255, 0.3];
+      return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] == null ? 1 : Number(m[4])];
+    };
+    const A = parse(a);
+    const B = parse(b);
+    const u = Math.min(1, Math.max(0, t));
+    const ch = A.map((v, i) => v + (B[i] - v) * u);
+    return `rgba(${Math.round(ch[0])},${Math.round(ch[1])},${Math.round(ch[2])},${(Math.round(ch[3] * 1000) / 1000).toFixed(3)})`;
+  }
+
+  /** PC·패드 레터박스 톤을 표지 시즌·낮밤에 맞춤 */
+  function applyStageAmbient(seasonId, nightAmt) {
+    const cfg = SEASONS[seasonId] || SEASONS.meadow;
+    const amb = cfg.ambient || SEASONS.meadow.ambient;
+    const n = Math.min(1, Math.max(0, nightAmt));
+    const root = document.documentElement;
+    root.style.setProperty("--stage-ambient-top", mixHex(amb.day.top, amb.night.top, n));
+    root.style.setProperty("--stage-ambient-mid", mixHex(amb.day.mid, amb.night.mid, n));
+    root.style.setProperty("--stage-ambient-bot", mixHex(amb.day.bot, amb.night.bot, n));
+    root.style.setProperty("--stage-ambient-glow", mixRgba(amb.day.glow, amb.night.glow, n));
+    root.dataset.season = cfg.id;
+    root.style.setProperty("--night", String(n));
+  }
 
   function warmImage(url) {
     if (!url) return;
@@ -696,7 +752,7 @@
    * - night 0=낮(햇님 뜸) · 1=밤(달님 뜸) — 드래그 중 연속 보간
    * - season meadow=은행잎 걸림 · forest=잔디에 떨어짐
    */
-  function setupWorldState(sfx) {
+  function setupWorldState(sfx, coach) {
     const wrap = document.getElementById("bgWrap");
     const phone = document.getElementById("cover");
     const bgDay = document.getElementById("bgA");
@@ -752,6 +808,7 @@
 
       phone.style.setProperty("--night", String(n));
       wrap.style.setProperty("--night", String(n));
+      applyStageAmbient(cfg.id, n);
       bgDay.classList.add("is-sky-day");
       bgNight.classList.add("is-sky-night");
       if (horizonFront) {
@@ -798,21 +855,34 @@
         },
         onSnap(t) {
           setNight(t);
-          if (!sfx) return;
           const next = t >= 0.5 ? 1 : 0;
           const prev = settledNight >= 0.5 ? 1 : 0;
+          const changed = prev !== next;
           settledNight = next;
-          if (prev === next) {
-            sfx.bgWhoosh();
-            sfx.bgConfirm(bgIdFor(season, t));
-            return;
+          if (sfx) {
+            if (!changed) {
+              sfx.bgWhoosh();
+              sfx.bgConfirm(bgIdFor(season, t));
+            } else if (next === 0) {
+              sfx.rooster();
+            } else {
+              sfx.owl();
+            }
           }
-          if (next === 0) sfx.rooster();
-          else sfx.owl();
+          if (coach && coach.onNightSnap) coach.onNightSnap(changed, next);
         },
       });
       night = sunMoon.getT ? sunMoon.getT() : 0;
       settledNight = night >= 0.5 ? 1 : 0;
+
+      // 햇님/달님을 만지기만 해도 힌트 진행 (전환 성공은 onNightSnap)
+      ["charSun", "charMoon"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("pointerdown", () => {
+          if (coach && coach.onCelestialTouch) coach.onCelestialTouch();
+        });
+      });
     } else {
       console.error("ToriSunMoonAnim module missing");
     }
@@ -828,10 +898,20 @@
             if (state.mode === "fallen") sfx.autumnWind();
             else sfx.birdSong();
           }
+          if (coach && coach.onSeasonChange) {
+            coach.onSeasonChange(changed, state && state.mode, reason);
+          }
         },
       });
       const st = ginkgo.getState && ginkgo.getState();
       if (st) setSeasonFromGinkgo(st);
+
+      const leaf = document.getElementById("ginkgoLeaf");
+      if (leaf) {
+        leaf.addEventListener("pointerdown", () => {
+          if (coach && coach.onGinkgoTouch) coach.onGinkgoTouch();
+        });
+      }
     } else {
       console.error("ToriGinkgoAnim module missing");
       applyWorld();
@@ -848,7 +928,7 @@
     };
   }
 
-  /** 모바일에서 dvh/CSS 변수 붕괴 시 프레임이 0이 되는 것 방지 */
+  /** 모바일에서 dvh/CSS 변수 붕괴 시 프레임이 0이 되는 것 방지 (stage.css 상한·여백 반영) */
   function ensurePhoneFrame() {
     const phone = document.getElementById("cover");
     if (!phone) return;
@@ -859,8 +939,16 @@
       const vv = window.visualViewport;
       const vw = (vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 360;
       const vh = (vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 640;
-      const w = Math.min(vw, (vh * 9) / 16);
-      const h = Math.min(vh, (vw * 16) / 9);
+      const cs = getComputedStyle(document.documentElement);
+      let w = parseFloat(cs.getPropertyValue("--phone-w"));
+      let h = parseFloat(cs.getPropertyValue("--phone-h"));
+      if (!(w >= 80 && h >= 120)) {
+        const landscape = vw > vh;
+        const maxW = vw >= 1280 ? 520 : vw >= 900 || (landscape && vw >= 740) ? 480 : vw;
+        const gutter = vw >= 700 || vw / vh >= 10 / 16 ? (vw >= 1280 ? 32 : vw >= 900 || (landscape && vw >= 740) ? 24 : 16) : 0;
+        w = Math.min(vw - 2 * gutter, ((vh - 2 * gutter) * 9) / 16, maxW);
+        h = (w * 16) / 9;
+      }
       phone.style.width = `${Math.max(w, 1)}px`;
       phone.style.height = `${Math.max(h, 1)}px`;
     };
@@ -961,7 +1049,336 @@
     el.addEventListener("touchcancel", up, { passive: true });
   }
 
-  function setupCoverMenu(sfx) {
+  /**
+   * 표지 상시 힌트: 캐릭터·햇님/달님·은행잎을 돌아가며 약한 pulse + 말풍선
+   * + 낮밤/계절 전환 토스트
+   */
+  function setupCoverCoach() {
+    const cover = document.getElementById("cover");
+    const say = document.getElementById("coverSay");
+    const sayText = document.getElementById("coverSayText");
+    const toast = document.getElementById("coverToast");
+    const noop = {
+      start() {},
+      pause() {},
+      onCharMoved() {},
+      onCelestialTouch() {},
+      onNightSnap() {},
+      onGinkgoTouch() {},
+      onSeasonChange() {},
+    };
+    if (!cover || !say || !sayText) return noop;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const HOLD_MS = reduceMotion ? 3200 : 3800;
+    const GAP_MS = reduceMotion ? 500 : 700;
+
+    const steps = [
+      { id: "banguli", sel: "#charBanguli", text: "꽃으로 데려가줘" },
+      { id: "tori", sel: "#charTori", text: "도토리 어딨지" },
+      { id: "yoni", sel: "#charYoni", text: "꿈틀… 옮겨 줘" },
+      { id: "sun", sel: "#charSun", text: "올리면 아침이야~" },
+      { id: "moon", sel: "#charMoon", text: "올려 보면 밤이야" },
+      { id: "ginkgo", sel: "#ginkgoLeaf", text: "떨어뜨리면 가을!", textFallen: "나무에 올리면 봄" },
+    ];
+
+    let index = 0;
+    let running = false;
+    let timer = null;
+    let toastTimer = null;
+    let placeRaf = 0;
+    let activeEl = null;
+
+    function clearTimer() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+
+    function clearPulse() {
+      cover.querySelectorAll(".is-hint-pulse").forEach((el) => {
+        el.classList.remove("is-hint-pulse");
+      });
+      activeEl = null;
+    }
+
+    function hideSay() {
+      say.classList.remove("is-on");
+      say.hidden = true;
+      sayText.textContent = "";
+    }
+
+    /** 떠 있는 햇님/달님은 힌트 생략 (빼꼼만 안내) */
+    function shouldSkip(step) {
+      if (!step || (step.id !== "sun" && step.id !== "moon")) return false;
+      const night = parseFloat(getComputedStyle(cover).getPropertyValue("--night")) || 0;
+      if (step.id === "sun" && night < 0.5) return true; // 낮 = 햇님 뜸
+      if (step.id === "moon" && night >= 0.5) return true; // 밤 = 달님 뜸
+      return false;
+    }
+
+    /**
+     * 글씨만 배치. 달은 중간 높이 왼쪽, 캐릭터는 머리 쪽에 가깝게.
+     */
+    function placeSay(el, step) {
+      const phoneRect = cover.getBoundingClientRect();
+      const tr = el.getBoundingClientRect();
+      if (phoneRect.width < 1 || tr.width < 1) return;
+
+      const px = (v) => ((v - phoneRect.left) / phoneRect.width) * 100;
+      const py = (v) => ((v - phoneRect.top) / phoneRect.height) * 100;
+      const ox = px(tr.left + tr.width * 0.5);
+      const oy = py(tr.top + tr.height * 0.5);
+      const oTop = py(tr.top);
+      const oBottom = py(tr.bottom);
+      const oLeft = px(tr.left);
+
+      const bw = Math.min(40, Math.max(16, (say.offsetWidth / phoneRect.width) * 100 || 22));
+      const bh = Math.min(7, Math.max(3, (say.offsetHeight / phoneRect.height) * 100 || 4));
+      const id = step && step.id;
+
+      // 달님: 중간 높이 · 왼쪽 (달을 가리지 않음, 잘림 방지)
+      if (id === "moon") {
+        const left = Math.max(bw * 0.55, oLeft - 1.2);
+        const top = Math.min(88, Math.max(12, oy));
+        say.style.left = `${left}%`;
+        say.style.top = `${top}%`;
+        say.dataset.tail = "beside";
+        say.dataset.side = "right";
+        delete say.dataset.near;
+        return;
+      }
+
+      // 햇님(빼꼼): 비슷하게 오른쪽/아래쪽 여유 보면 옆 또는 아래
+      if (id === "sun") {
+        const roomAbove = oTop - 2;
+        if (roomAbove < bh + 3) {
+          say.style.left = `${Math.min(88, Math.max(12, ox))}%`;
+          say.style.top = `${Math.min(96, oBottom + 0.8)}%`;
+          say.dataset.tail = "top";
+        } else {
+          say.style.left = `${Math.min(88, Math.max(12, ox))}%`;
+          say.style.top = `${Math.max(bh + 1, oTop + 0.4)}%`;
+          say.dataset.tail = "bottom";
+        }
+        say.dataset.side = "center";
+        delete say.dataset.near;
+        return;
+      }
+
+      // 은행잎: 앵커=잎 상단 → 문구는 CSS로 위로, 꼬리만 잎에 연결
+      if (id === "ginkgo") {
+        const leafH = Math.max(1, oBottom - oTop);
+        const tipY = oTop + leafH * 0.08;
+        const fallen = el.classList.contains("is-fallen");
+        // 걸려 있을 때 오른쪽 잘림 방지 — 문구를 왼쪽으로 살짝
+        let tipX = ox;
+        if (!fallen) tipX = Math.min(ox - 7, 100 - bw * 0.58);
+        tipX = Math.min(92, Math.max(8, tipX));
+        say.style.left = `${tipX}%`;
+        say.style.top = `${tipY}%`;
+        say.dataset.tail = "bottom";
+        say.dataset.side = tipX >= 60 ? "right" : "center";
+        delete say.dataset.near;
+        return;
+      }
+
+      // 캐릭터: 앵커를 머리 쪽으로 조금 내려 문구·꼬리를 가깝게
+      const gap = 0.2;
+      const headH = Math.max(1, oBottom - oTop);
+      const nearTop = oTop + headH * 0.12;
+      const roomAbove = nearTop - 2;
+      const placeAbove = roomAbove >= bh + 1.2;
+
+      let cx = ox;
+      if (ox > 78) cx = ox - bw * 0.1;
+      else if (ox < 22) cx = ox + bw * 0.1;
+      cx = Math.min(100 - bw * 0.36, Math.max(bw * 0.36, cx));
+
+      say.dataset.near = "char";
+      if (placeAbove) {
+        say.style.left = `${cx}%`;
+        say.style.top = `${Math.max(3, nearTop)}%`;
+        say.dataset.tail = "bottom";
+      } else {
+        say.style.left = `${cx}%`;
+        say.style.top = `${Math.min(97, oBottom + gap)}%`;
+        say.dataset.tail = "top";
+      }
+      say.dataset.side = ox >= 60 ? "right" : ox <= 40 ? "left" : "center";
+    }
+
+    function schedulePlace(el, step) {
+      cancelAnimationFrame(placeRaf);
+      placeRaf = requestAnimationFrame(() => {
+        placeSay(el, step);
+        placeRaf = requestAnimationFrame(() => placeSay(el, step));
+      });
+    }
+
+    function showAt(startIdx) {
+      if (!running || cover.classList.contains("is-menu-open")) return;
+      clearPulse();
+      hideSay();
+
+      let idx = ((startIdx % steps.length) + steps.length) % steps.length;
+      let step = null;
+      let el = null;
+      for (let n = 0; n < steps.length; n++) {
+        const candidate = steps[idx];
+        if (!shouldSkip(candidate)) {
+          const found = document.querySelector(candidate.sel);
+          if (found) {
+            step = candidate;
+            el = found;
+            index = idx;
+            break;
+          }
+        }
+        idx = (idx + 1) % steps.length;
+      }
+      if (!step || !el) {
+        timer = setTimeout(() => showAt(index + 1), GAP_MS);
+        return;
+      }
+
+      activeEl = el;
+      el.classList.add("is-hint-pulse");
+      const sayLine =
+        step.id === "ginkgo" &&
+        (el.classList.contains("is-fallen") || cover.dataset.season === "forest")
+          ? step.textFallen || "나무에 올리면 봄"
+          : step.text;
+      sayText.textContent = sayLine;
+      say.hidden = false;
+      schedulePlace(el, step);
+      requestAnimationFrame(() => say.classList.add("is-on"));
+
+      clearTimer();
+      timer = setTimeout(() => {
+        hideSay();
+        clearPulse();
+        timer = setTimeout(() => showAt(index + 1), GAP_MS);
+      }, HOLD_MS);
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      showAt(index);
+    }
+
+    function pause() {
+      clearTimer();
+      clearPulse();
+      hideSay();
+      running = false;
+    }
+
+    let toastPlace = "start";
+
+    /** start=시작하기 아래 · sun=햇님 오른쪽 · moon=달님 왼쪽 */
+    function placeToast(mode) {
+      if (!toast) return;
+      toastPlace = mode || "start";
+      toast.dataset.place = toastPlace;
+      const phoneRect = cover.getBoundingClientRect();
+      if (phoneRect.width < 1) return;
+      const px = (v) => ((v - phoneRect.left) / phoneRect.width) * 100;
+      const py = (v) => ((v - phoneRect.top) / phoneRect.height) * 100;
+      const tw = Math.min(40, Math.max(14, (toast.offsetWidth / phoneRect.width) * 100 || 22));
+      const th = Math.min(8, Math.max(3, (toast.offsetHeight / phoneRect.height) * 100 || 4));
+
+      if (toastPlace === "sun") {
+        const sun = document.getElementById("charSun");
+        if (!sun) return;
+        const r = sun.getBoundingClientRect();
+        let left = px(r.right) + 1.2;
+        let top = py(r.top + r.height * 0.42);
+        left = Math.min(98 - tw * 0.15, Math.max(2, left));
+        top = Math.min(96 - th * 0.5, Math.max(th * 0.5 + 1, top));
+        toast.style.left = `${left}%`;
+        toast.style.top = `${top}%`;
+        return;
+      }
+
+      if (toastPlace === "moon") {
+        const moon = document.getElementById("charMoon");
+        if (!moon) return;
+        const r = moon.getBoundingClientRect();
+        let left = px(r.left) - 1.2;
+        let top = py(r.top + r.height * 0.42);
+        left = Math.min(98, Math.max(tw * 0.55 + 1, left));
+        top = Math.min(96 - th * 0.5, Math.max(th * 0.5 + 1, top));
+        toast.style.left = `${left}%`;
+        toast.style.top = `${top}%`;
+        return;
+      }
+
+      // 계절 등: 시작하기 바로 아래
+      const btn = document.getElementById("startBtn");
+      if (!btn) return;
+      const br = btn.getBoundingClientRect();
+      let left = px(br.left + br.width * 0.5);
+      let top = py(br.bottom) + 1.1;
+      left = Math.min(100 - tw * 0.4, Math.max(tw * 0.4, left));
+      top = Math.min(96, Math.max(8, top));
+      toast.style.left = `${left}%`;
+      toast.style.top = `${top}%`;
+    }
+
+    function showToast(msg, mode) {
+      if (!toast || !msg) return;
+      toast.hidden = false;
+      toast.textContent = msg;
+      toast.classList.remove("is-on");
+      placeToast(mode || "start");
+      void toast.offsetWidth;
+      requestAnimationFrame(() => {
+        placeToast(mode || "start");
+        toast.classList.add("is-on");
+      });
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("is-on");
+        setTimeout(() => {
+          if (!toast.classList.contains("is-on")) {
+            toast.hidden = true;
+            toast.textContent = "";
+          }
+        }, 280);
+      }, 2000);
+    }
+
+    window.addEventListener("resize", () => {
+      if (activeEl && !say.hidden) schedulePlace(activeEl, steps[index]);
+      if (toast && !toast.hidden) placeToast(toastPlace);
+    });
+
+    return {
+      start,
+      pause,
+      onCharMoved() {},
+      onCelestialTouch() {},
+      onNightSnap(changed, next) {
+        if (changed) {
+          showToast(next >= 1 ? "밤이 됐어!" : "아침이야!", next >= 1 ? "moon" : "sun");
+        }
+      },
+      onGinkgoTouch() {},
+      onSeasonChange(changed, mode, reason) {
+        if (changed && reason && reason !== "init") {
+          const night = parseFloat(getComputedStyle(cover).getPropertyValue("--night")) || 0;
+          const place = night >= 0.5 ? "moon" : "sun";
+          showToast(mode === "fallen" ? "가을이야!" : "봄이야!", place);
+        }
+      },
+    };
+  }
+
+  function setupCoverMenu(sfx, coach) {
+    const cover = document.getElementById("cover");
     const menu = document.getElementById("coverMenu");
     const startBtn = document.getElementById("startBtn");
     const backdrop = document.getElementById("menuBackdrop");
@@ -972,13 +1389,17 @@
     function openMenu() {
       if (sfx) sfx.unlock();
       menu.hidden = false;
+      if (cover) cover.classList.add("is-menu-open");
       startBtn.setAttribute("aria-expanded", "true");
+      if (coach && coach.pause) coach.pause();
     }
 
     function closeMenu() {
       menu.hidden = true;
+      if (cover) cover.classList.remove("is-menu-open");
       startBtn.setAttribute("aria-expanded", "false");
       startBtn.classList.remove("is-pressed");
+      if (coach && coach.start) coach.start();
     }
 
     startBtn.setAttribute("aria-expanded", "false");
@@ -1023,10 +1444,13 @@
       console.error("title mount failed", err);
     }
     const sfx = createSfx();
+    const coach = setupCoverCoach();
     bindEarlyAudioUnlock(sfx);
-    setupWorldState(sfx);
-    setupCharDrag(sfx);
-    setupCoverMenu(sfx);
+    setupWorldState(sfx, coach);
+    setupCharDrag(sfx, coach);
+    setupCoverMenu(sfx, coach);
+    // 첫 페인트·애니가 안정된 뒤 힌트
+    setTimeout(() => coach.start(false), 900);
   }
 
   if (document.readyState === "loading") {

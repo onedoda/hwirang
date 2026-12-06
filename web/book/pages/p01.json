@@ -1,0 +1,23 @@
+{
+  "id": "p01",
+  "kind": "scene",
+  "title": "1화",
+  "text": "",
+  "blank": false,
+  "prev": "story",
+  "next": "p02",
+  "heading": {
+    "eyebrow": "1화",
+    "lines": ["꼬리없는 다람쥐", "‘토리’"]
+  },
+  "layers": [
+    {
+      "id": "tori",
+      "pack": "tori",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 27, "top": 50, "width": 46 },
+      "alt": "토리"
+    }
+  ]
+}

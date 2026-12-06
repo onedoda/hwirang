@@ -1,0 +1,10 @@
+{
+  "id": "p02",
+  "kind": "scene",
+  "title": "2",
+  "text": "",
+  "blank": true,
+  "prev": "p01",
+  "next": "p03",
+  "layers": []
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>꽃무늬 입히기 — 같이 놀기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" />
+  <link rel="stylesheet" href="../stage.css?v=m225" />
+  <link rel="stylesheet" href="./styles.css?v=p27" />
+  <link rel="stylesheet" href="./games.css?v=p27" />
+</head>
+<body>
+  <main class="phone game-phone" id="game">
+    <div class="game-stage" id="stage">
+      <img class="game-bg" src="../assets/layer_meadow_sky.jpg?v=m221" alt="" draggable="false" decoding="async" />
+      <img class="game-ground" src="../assets/layer_meadow_ground.png?v=m221" alt="" draggable="false" decoding="async" />
+
+      <div class="game-hud">
+        <div class="game-top">
+          <a class="back-link" href="./" aria-label="같이 놀기로"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6 L10 16 L20 26" /><path d="M11 16 H26" /></svg></a>
+          <div class="game-title">꽃무늬 입히기</div>
+          <span style="width:2.1em" aria-hidden="true"></span>
+        </div>
+        <div class="game-status" id="status">꽃을 요니에게 끌어다 붙여!</div>
+        <div class="pattern-hud-row">
+          <div class="pattern-goal" id="goal" aria-label="목표 무늬"></div>
+          <div class="game-dots" id="dots" aria-label="성공 횟수"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <div class="pattern-flowers" id="flowers">
+        <button type="button" class="drag-flower" data-color="pink" aria-label="분홍 꽃">
+          <span class="flower-bloom" aria-hidden="true">
+            <span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span>
+            <span class="flower-center"></span>
+          </span>
+        </button>
+        <button type="button" class="drag-flower" data-color="blue" aria-label="파란 꽃">
+          <span class="flower-bloom" aria-hidden="true">
+            <span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span>
+            <span class="flower-center"></span>
+          </span>
+        </button>
+        <button type="button" class="drag-flower" data-color="pink" aria-label="분홍 꽃">
+          <span class="flower-bloom" aria-hidden="true">
+            <span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span><span class="flower-petal"></span>
+            <span class="flower-center"></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="yoni-dropzone" id="dropzone" aria-hidden="true"></div>
+      <div class="char-slot pattern-yoni" id="yoni">
+        <img src="../assets/layer_yoni.png?v=m221" alt="요니" draggable="false" />
+        <img class="yoni-wink" src="../assets/layer_yoni_wink.png?v=m221" alt="" draggable="false" aria-hidden="true" />
+        <div class="pattern-spots" id="spots"></div>
+      </div>
+    </div>
+
+    <div class="game-overlay" id="overlay" hidden>
+      <div class="game-card">
+        <h2>꽃무늬 완성!</h2>
+        <p>요니 몸이 예뻐졌어</p>
+        <button type="button" class="play-btn" id="againBtn">한 번 더</button>
+        <a class="play-btn" href="./">다른 놀이</a>
+      </div>
+    </div>
+  </main>
+  <script src="./sfx.js?v=p3"></script>
+  <script src="./main.js?v=p3"></script>
+  <script src="./pattern.js?v=p24"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+/* 9:16 폰 스테이지 + PC/패드 앰비언트 레터박스 (A+B+D)
+   표지·본문·소개가 공통으로 로드. 페이지별 톤은 --stage-* 변수로 덮어씀.
+   표지는 main.js가 시즌·--night에 맞춰 --stage-ambient-* 를 갱신. */
+
+:root {
+  --vh: 100vh;
+  --phone-max-w: 100vw;
+  --phone-gutter: 0px;
+  --stage-radius: 0px;
+  --stage-bg: #111;
+  /* 기본 = 봄(meadow) 낮 — 표지 하늘·잔디 가장자리 샘플 */
+  --stage-ambient-top: #26cbfc;
+  --stage-ambient-mid: #4ec8a8;
+  --stage-ambient-bot: #7ab510;
+  --stage-ambient-glow: rgba(255, 248, 220, 0.32);
+  --phone-w: min(
+    calc(100vw - (2 * var(--phone-gutter))),
+    calc((var(--vh) - (2 * var(--phone-gutter))) * 9 / 16),
+    var(--phone-max-w)
+  );
+  --phone-h: calc(var(--phone-w) * 16 / 9);
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --vh: 100dvh;
+  }
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: var(--stage-bg);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+@supports (height: 100dvh) {
+  html,
+  body {
+    height: 100dvh;
+  }
+}
+
+.phone {
+  position: relative;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: var(--stage-radius);
+  background: #cfe8f5;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.4);
+  touch-action: none;
+}
+
+/* 와이드·패드: 위=하늘 / 아래=잔디 — 메인 스테이지와 세로로 이어지게 */
+@media (min-aspect-ratio: 10 / 16), (min-width: 700px) {
+  :root {
+    --phone-gutter: 16px;
+    --stage-radius: 18px;
+  }
+
+  html,
+  body {
+    background-color: var(--stage-ambient-mid);
+    background-image:
+      radial-gradient(ellipse 50% 40% at 50% 22%, var(--stage-ambient-glow), transparent 68%),
+      linear-gradient(
+        180deg,
+        var(--stage-ambient-top) 0%,
+        var(--stage-ambient-top) 28%,
+        var(--stage-ambient-mid) 55%,
+        var(--stage-ambient-bot) 78%,
+        var(--stage-ambient-bot) 100%
+      );
+  }
+
+  /* 크래용 질감에 가깝게 — 가장자리만 아주 옅은 그레인 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.14;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  .phone {
+    z-index: 1;
+    box-shadow:
+      0 14px 40px rgba(20, 40, 30, 0.22),
+      0 0 0 1px rgba(255, 255, 245, 0.12);
+  }
+}
+
+@media (min-width: 900px), (orientation: landscape) and (min-width: 740px) {
+  :root {
+    --phone-max-w: 480px;
+    --phone-gutter: 24px;
+    --stage-radius: 22px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --phone-max-w: 520px;
+    --phone-gutter: 32px;
+  }
+}

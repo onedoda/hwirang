@@ -1,46 +1,5 @@
-/* 기본은 100vh (구형 모바일 포함). dvh는 @supports 로만 덮어씀 */
-:root {
-  --phone-w: min(100vw, calc(100vh * 9 / 16));
-  --phone-h: min(100vh, calc(100vw * 16 / 9));
-}
-
-@supports (height: 100dvh) {
-  :root {
-    --phone-w: min(100vw, calc(100dvh * 9 / 16));
-    --phone-h: min(100dvh, calc(100vw * 16 / 9));
-  }
-}
-
+/* 스테이지 크기·앰비언트는 stage.css. 여기선 표지 전용만. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-
-html, body {
-  width: 100%;
-  height: 100%;
-  background: #111;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  overscroll-behavior: none;
-  -webkit-text-size-adjust: 100%;
-}
-
-@supports (height: 100dvh) {
-  html, body {
-    height: 100dvh;
-  }
-}
-
-.phone {
-  position: relative;
-  width: var(--phone-w);
-  height: var(--phone-h);
-  max-width: 100%;
-  max-height: 100%;
-  overflow: hidden;
-  background: #cfe8f5;
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.4);
-  touch-action: none;
-}
 
 .layer, .part {
   position: absolute;
@@ -172,7 +131,6 @@ html, body {
   position: relative;
   z-index: 1;
 }
-
 /* 시작 메뉴 오버레이 */
 .cover-menu {
   position: absolute;
@@ -191,7 +149,7 @@ html, body {
   border: 0;
   padding: 0;
   margin: 0;
-  background: rgba(40, 28, 18, 0.28);
+  background: rgba(40, 28, 18, 0.22);
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -209,6 +167,103 @@ html, body {
 .cover-menu-panel .cover-btn {
   width: 100%;
   box-sizing: border-box;
+}
+
+/* 메뉴 열림: 카메라가 하늘로 올라가는 느낌
+   — 하늘·타이틀·위에 뜬 햇님/달님은 살짝 줌인·상승
+   — 지면·캐릭터·은행잎·숨은 천체는 천천히 프레임 아래로 */
+#cover {
+  --menu-rise-dur: 1.25s;
+  --menu-rise-ease: cubic-bezier(0.33, 0.05, 0.2, 1);
+}
+.bg-wrap {
+  transform-origin: 50% 18%;
+  transition: transform var(--menu-rise-dur) var(--menu-rise-ease);
+  will-change: transform;
+}
+#cover.is-menu-open .bg-wrap {
+  /* 지면이 내려간 뒤 하늘 플레이트 실루엣이 덜 보이게 위로 더 줌 */
+  transform: scale(1.38) translateY(-11%);
+}
+.title-block {
+  transition: transform var(--menu-rise-dur) var(--menu-rise-ease);
+}
+#cover.is-menu-open .title-block {
+  transform: translateX(-50%) translateY(-10%) scale(1.08);
+}
+.horizon-front,
+.char,
+.ginkgo-leaf,
+.sun,
+.moon,
+#startBtn {
+  transition:
+    translate var(--menu-rise-dur) var(--menu-rise-ease),
+    scale var(--menu-rise-dur) var(--menu-rise-ease),
+    opacity 0.7s ease;
+}
+#cover.is-menu-open .horizon-front,
+#cover.is-menu-open .char,
+#cover.is-menu-open .ginkgo-leaf,
+#cover.is-menu-open .sun.is-hiding,
+#cover.is-menu-open .moon.is-hiding {
+  translate: 0 calc(var(--phone-h, 100vh) * 1.08);
+  scale: 0.94;
+  pointer-events: none !important;
+}
+#cover.is-menu-open .sun,
+#cover.is-menu-open .moon {
+  pointer-events: none !important;
+}
+#cover.is-menu-open #startBtn {
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 4em;
+  transition:
+    translate 0.9s var(--menu-rise-ease),
+    opacity 0.55s ease;
+}
+.cover-menu-panel {
+  opacity: 0;
+  translate: 0 1.4em;
+  transition:
+    opacity 0.55s ease 0.55s,
+    translate 0.7s var(--menu-rise-ease) 0.45s;
+}
+#cover.is-menu-open .cover-menu-panel {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-wrap,
+  .title-block,
+  .horizon-front,
+  .char,
+  .ginkgo-leaf,
+  .sun,
+  .moon,
+  #startBtn,
+  .cover-menu-panel {
+    transition: none;
+  }
+  #cover.is-menu-open .bg-wrap {
+    transform: none;
+  }
+  #cover.is-menu-open .title-block {
+    transform: translateX(-50%);
+  }
+  #cover.is-menu-open .horizon-front,
+  #cover.is-menu-open .char,
+  #cover.is-menu-open .ginkgo-leaf,
+  #cover.is-menu-open .sun.is-hiding,
+  #cover.is-menu-open .moon.is-hiding {
+    translate: 0 calc(var(--phone-h, 100vh) * 1.08);
+    opacity: 0;
+  }
+  #cover.is-menu-open .cover-menu-panel {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 /* 구름은 하늘 그림에 구움 — CSS 오버레이 구름은 끄기(대칭 중복 방지) */
@@ -266,6 +321,319 @@ html, body {
   pointer-events: none;
 }
 
+/* 만질 수 있어요 — pulse는 자식 비주얼에만 (드래그 핸들 본체에는 filter 금지) */
+.char.is-hint-pulse .char-sprite,
+.char.is-hint-pulse .banguli-body,
+.char.is-hint-pulse .banguli-crown,
+.char.is-hint-pulse .tori-ear,
+.char.is-hint-pulse .yoni-wink,
+.ginkgo-leaf.is-hint-pulse .ginkgo-leaf-face {
+  animation: hint-soft-pulse 1.7s ease-in-out infinite;
+}
+@keyframes hint-soft-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 0.5px rgba(255, 248, 220, 0.15));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgba(255, 250, 210, 0.55))
+      drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.35));
+  }
+}
+.char.dragging.is-hint-pulse .char-sprite,
+.char.dragging.is-hint-pulse .banguli-body,
+.char.dragging.is-hint-pulse .banguli-crown,
+.char.dragging.is-hint-pulse .tori-ear,
+.char.dragging.is-hint-pulse .yoni-wink {
+  animation: none !important;
+}
+
+/* 햇님 힌트: 밝게 빛나는 효과 — face/aura/spark만 */
+.sun.is-hint-pulse .sun-face {
+  animation:
+    sun-hint-bob 0.55s ease-in-out infinite,
+    sun-hint-face-flash 1.35s ease-in-out infinite;
+}
+.sun.is-hint-pulse::after {
+  animation: sun-hint-aura-flash 1.35s ease-in-out infinite;
+}
+.sun.is-hint-pulse .sun-spark {
+  animation: sun-hint-spark-flash 1.35s ease-in-out infinite;
+}
+@keyframes sun-hint-face-flash {
+  0%, 100% {
+    filter:
+      drop-shadow(0 0 10px rgba(255, 200, 70, 0.7))
+      drop-shadow(0 0 22px rgba(255, 230, 120, 0.45))
+      brightness(1.08);
+  }
+  40% {
+    filter:
+      drop-shadow(0 0 18px rgba(255, 240, 160, 1))
+      drop-shadow(0 0 36px rgba(255, 210, 80, 0.9))
+      drop-shadow(0 0 4px rgba(255, 255, 240, 0.95))
+      brightness(1.42);
+  }
+  58% {
+    filter:
+      drop-shadow(0 0 14px rgba(255, 220, 100, 0.85))
+      drop-shadow(0 0 28px rgba(255, 200, 60, 0.65))
+      brightness(1.22);
+  }
+}
+@keyframes sun-hint-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1.5px) scale(1.03); }
+}
+@keyframes sun-hint-aura-flash {
+  0%, 100% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(1);
+    background: radial-gradient(
+      circle,
+      rgba(255, 230, 120, 0.7) 0%,
+      rgba(255, 190, 60, 0.4) 35%,
+      rgba(255, 170, 40, 0.16) 58%,
+      rgba(255, 160, 40, 0) 76%
+    );
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.32);
+    background: radial-gradient(
+      circle,
+      rgba(255, 250, 200, 0.95) 0%,
+      rgba(255, 220, 90, 0.65) 32%,
+      rgba(255, 180, 50, 0.28) 55%,
+      rgba(255, 160, 40, 0) 78%
+    );
+  }
+  58% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+}
+@keyframes sun-hint-spark-flash {
+  0%, 100% { opacity: 0.75; filter: brightness(1); }
+  40% { opacity: 1; filter: brightness(1.6); }
+  58% { opacity: 0.9; filter: brightness(1.25); }
+}
+
+/* 달님 힌트: 떨림 + 번쩍 — face/glow만 (드래그 박스 transform 유지) */
+.moon.is-hint-pulse .moon-face {
+  animation:
+    moon-hint-wiggle 0.28s ease-in-out infinite,
+    moon-hint-face-flash 1.55s ease-in-out infinite;
+}
+.moon.is-hint-pulse .moon-glow {
+  animation: moon-hint-glow-flash 1.55s ease-in-out infinite;
+  opacity: 1;
+}
+.moon.is-hint-pulse::after {
+  animation: moon-hint-aura-flash 1.55s ease-in-out infinite;
+}
+@keyframes moon-hint-face-flash {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(210, 230, 255, 0.55)); opacity: 1; }
+  42% { filter: drop-shadow(0 0 18px rgba(255, 255, 250, 1)) brightness(1.35); opacity: 1; }
+  58% { filter: drop-shadow(0 0 12px rgba(220, 235, 255, 0.8)) brightness(1.1); opacity: 1; }
+}
+@keyframes moon-hint-wiggle {
+  0%, 100% { transform: rotate(-2.2deg) translate(0, 0); }
+  50% { transform: rotate(2.8deg) translate(0.6px, -0.8px); }
+}
+@keyframes moon-hint-glow-flash {
+  0%, 100% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  58% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+@keyframes moon-hint-aura-flash {
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  42% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
+  58% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+/* 객체 안내 글씨만 — 말풍선 상자 없음, 흰 윤곽 (절대 드래그 가로채지 않음) */
+.cover-hints {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none !important;
+  overflow: visible;
+}
+.cover-say,
+.cover-say-text,
+.cover-say-curl {
+  pointer-events: none !important;
+}
+.cover-say {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  max-width: 52%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.cover-say-text {
+  display: inline-block;
+  font-family: "Gamja Flower", "Apple SD Gothic Neo", "Malgun Gothic", cursive;
+  font-size: clamp(11px, 2.9vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  color: #5a3424;
+  -webkit-text-stroke: 2.4px #fff;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0 1px #fff,
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 -1px 0 rgba(255, 255, 255, 0.75),
+    1px 0 0 rgba(255, 255, 255, 0.75),
+    -1px 0 0 rgba(255, 255, 255, 0.75);
+}
+/* 돼지꼬랑지 곡선 — 문구에서 캐릭터 쪽 */
+.cover-say-curl {
+  position: absolute;
+  width: 20px;
+  height: 26px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.92;
+}
+.cover-say[data-tail="beside"] .cover-say-curl {
+  left: calc(100% - 1px);
+  top: 50%;
+  transform: translate(0, -50%) rotate(-90deg);
+}
+.cover-say-curl-ink {
+  stroke: #5a3424;
+}
+.cover-say-curl-halo {
+  stroke: #fff;
+}
+/* 객체 위 — 문구는 위로 띄우고, 돼지꼬리만 객체로 내려감 (겹침 방지) */
+.cover-say[data-tail="bottom"] {
+  --curl-h: 22px;
+  transform-origin: 0 0;
+  transform: translate(-50%, calc(-100% - var(--curl-h))) rotate(-1deg) scale(0.98);
+}
+.cover-say[data-tail="bottom"].is-on {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - var(--curl-h))) rotate(-0.6deg) scale(1);
+}
+.cover-say[data-side="right"][data-tail="bottom"].is-on {
+  transform: translate(-50%, calc(-100% - var(--curl-h))) rotate(0.6deg) scale(1);
+}
+.cover-say[data-tail="bottom"] .cover-say-curl {
+  left: 50%;
+  top: 100%;
+  bottom: auto;
+  width: 20px;
+  height: var(--curl-h);
+  transform: translate(-50%, 0);
+}
+/* 방울이·토리·요니: 문구·꼬리를 캐릭터 머리 쪽에 더 가깝게 */
+.cover-say[data-near="char"][data-tail="bottom"] {
+  --curl-h: 12px;
+}
+.cover-say[data-near="char"][data-tail="top"] {
+  --curl-h: 12px;
+}
+.cover-say[data-tail="top"] {
+  --curl-h: 22px;
+  transform-origin: 0 0;
+  transform: translate(-50%, var(--curl-h)) rotate(0.6deg) scale(0.98);
+}
+.cover-say[data-tail="top"].is-on {
+  opacity: 1;
+  transform: translate(-50%, var(--curl-h)) rotate(0.4deg) scale(1);
+}
+.cover-say[data-tail="top"] .cover-say-curl {
+  left: 50%;
+  top: auto;
+  bottom: 100%;
+  width: 20px;
+  height: var(--curl-h);
+  transform: translate(-50%, 0) rotate(180deg);
+}
+/* 달님: 중간 높이 · 왼쪽 (앵커=달 왼쪽 가장자리) */
+.cover-say[data-tail="beside"] {
+  transform: translate(calc(-100% - 4px), -50%) rotate(-0.8deg) scale(0.98);
+}
+.cover-say[data-tail="beside"].is-on {
+  opacity: 1;
+  transform: translate(calc(-100% - 4px), -50%) rotate(-0.5deg) scale(1);
+}
+.cover-say[hidden] {
+  display: none !important;
+}
+
+/* 낮밤·계절 전환 토스트 — place: start / sun(오른쪽) / moon(왼쪽) */
+.cover-toast {
+  position: absolute;
+  z-index: 17;
+  margin: 0;
+  max-width: 56%;
+  padding: 0.4em 0.85em;
+  border-radius: 50% 50% 48% 52% / 55% 45% 55% 45%;
+  border: 2.4px solid #c45f3a;
+  background: #fff6ea;
+  box-shadow: 1.5px 2px 0 rgba(196, 95, 58, 0.16);
+  font-family: "Gamja Flower", "Apple SD Gothic Neo", "Malgun Gothic", cursive;
+  font-size: clamp(15px, 4vw, 19px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #5a3424;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.35px rgba(196, 95, 58, 0.16);
+  paint-order: stroke fill;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.22s ease, translate 0.22s ease;
+  /* left/top 은 JS */
+}
+.cover-toast[data-place="start"] {
+  transform: translate(-50%, 0) rotate(-1deg);
+}
+.cover-toast[data-place="sun"] {
+  transform: translate(0, -50%) rotate(-1deg);
+}
+.cover-toast[data-place="moon"] {
+  transform: translate(-100%, -50%) rotate(-0.5deg);
+}
+.cover-toast.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+.cover-toast[hidden] {
+  display: none !important;
+}
+
+#cover.is-menu-open .cover-hints,
+#cover.is-menu-open .cover-toast {
+  opacity: 0;
+  visibility: hidden;
+}
+#cover.is-menu-open .is-hint-pulse {
+  animation: none !important;
+  filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .clouds,
   .banguli,
@@ -282,4 +650,21 @@ html, body {
     animation: none !important;
   }
   .yoni-wink { opacity: 0; }
+  .char.is-hint-pulse .char-sprite,
+  .char.is-hint-pulse .banguli-body,
+  .sun.is-hint-pulse .sun-face,
+  .sun.is-hint-pulse::after,
+  .sun.is-hint-pulse .sun-spark,
+  .moon.is-hint-pulse .moon-face,
+  .ginkgo-leaf.is-hint-pulse .ginkgo-leaf-face {
+    animation: none !important;
+    filter: drop-shadow(0 0 4px rgba(255, 250, 210, 0.4));
+  }
+  .sun.is-hint-pulse .sun-face {
+    filter: drop-shadow(0 0 14px rgba(255, 220, 100, 0.75)) brightness(1.2);
+  }
+  .cover-say,
+  .cover-toast {
+    transition: none;
+  }
 }

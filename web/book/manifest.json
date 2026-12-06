@@ -1,7 +1,35 @@
 {
   "id": "tori-friends",
   "title": "토리와 친구들",
-  "version": 1,
-  "entry": "cover",
-  "pages": ["cover"]
+  "version": 2,
+  "entry": "p01",
+  "hub": "/web/story/",
+  "episodes": [
+    {
+      "id": "ep1",
+      "label": "1화",
+      "title": "꼬리없는 다람쥐 ‘토리’",
+      "story": ["p01", "p02", "p03", "p04", "p05", "p06"],
+      "entry": "p01",
+      "ready": true
+    },
+    {
+      "id": "ep2",
+      "label": "2화",
+      "title": "",
+      "story": [],
+      "entry": null,
+      "ready": false
+    },
+    {
+      "id": "ep3",
+      "label": "3화",
+      "title": "",
+      "story": [],
+      "entry": null,
+      "ready": false
+    }
+  ],
+  "story": ["p01", "p02", "p03", "p04", "p05", "p06"],
+  "pages": ["cover", "p01", "p02", "p03", "p04", "p05", "p06"]
 }

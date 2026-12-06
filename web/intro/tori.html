@@ -7,7 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>토리 소개 — 토리와 친구들</title>
-  <link rel="stylesheet" href="./styles.css?v=i29" />
+  <link rel="stylesheet" href="../anims/tori/tori-anim.css?v=i30" />
+  <link rel="stylesheet" href="./styles.css?v=i32" />
 </head>
 <body>
   <main class="phone theme-tori" id="intro">
@@ -21,7 +22,11 @@
 
       <section class="hero" aria-label="지금의 토리">
         <div class="hero-frame">
-          <img src="./assets/tori-crayon.png" alt="지금의 토리" />
+          <div class="hero-anim tori" aria-label="지금의 토리">
+            <img class="tori-ear tori-ear-l" src="../assets/layer_tori_ear_l.png?v=i30" alt="" draggable="false" aria-hidden="true" />
+            <img class="tori-ear tori-ear-r" src="../assets/layer_tori_ear_r.png?v=i30" alt="" draggable="false" aria-hidden="true" />
+            <img class="char-sprite tori-face" src="../assets/layer_tori.png?v=i30" alt="토리" draggable="false" />
+          </div>
         </div>
       </section>
 
@@ -81,6 +86,6 @@
       </nav>
     </div>
   </main>
-  <script src="./main.js?v=i29"></script>
+  <script src="./main.js?v=i32"></script>
 </body>
 </html>

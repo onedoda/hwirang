@@ -24,6 +24,40 @@
   const phone = document.getElementById("intro");
   if (!phone) return;
 
+  /** 메뉴·카드 탭 인지용 짧은 햅틱 (Android 등) */
+  function tapHaptic(ms) {
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate(ms == null ? 12 : ms);
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  function bindPressFeedback(el) {
+    if (!el) return;
+    if (el.disabled || el.getAttribute("aria-disabled") === "true" || el.classList.contains("is-disabled")) {
+      return;
+    }
+    const down = () => { el.classList.add("is-pressed"); };
+    const up = () => { el.classList.remove("is-pressed"); };
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerleave", up);
+    el.addEventListener("lostpointercapture", up);
+  }
+
+  function bindMenuHaptics(root) {
+    const nodes = root.querySelectorAll(
+      "a.hub-card, a.back-link, .friend-nav a, a.cover-btn, button.cover-btn:not(:disabled)"
+    );
+    nodes.forEach((el) => {
+      if (el.getAttribute("aria-disabled") === "true" || el.classList.contains("is-disabled")) return;
+      bindPressFeedback(el);
+      el.addEventListener("pointerdown", () => tapHaptic(12), { passive: true });
+    });
+  }
+
   const fit = () => {
     const w = phone.offsetWidth;
     const h = phone.offsetHeight;
@@ -38,6 +72,7 @@
   };
 
   fit();
+  bindMenuHaptics(phone);
   window.addEventListener("resize", fit);
   window.visualViewport?.addEventListener("resize", fit);
 })();

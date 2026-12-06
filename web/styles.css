@@ -124,15 +124,26 @@ html, body {
   box-shadow: 1px 2px 0 rgba(92, 61, 46, 0.15);
   pointer-events: auto;
   user-select: none;
+  -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+  transition:
+    transform 0.08s ease-out,
+    background 0.08s ease-out,
+    box-shadow 0.08s ease-out,
+    filter 0.08s ease-out,
+    opacity 0.08s ease-out;
+  will-change: transform;
 }
-.cover-btn:active:not(.is-disabled):not(:disabled) {
-  transform: scale(0.96);
-  background: rgba(255, 255, 255, 0.95);
+.cover-btn:active:not(.is-disabled):not(:disabled),
+.cover-btn.is-pressed:not(.is-disabled):not(:disabled) {
+  transform: scale(0.93);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: inset 0 2px 5px rgba(92, 61, 46, 0.2);
+  filter: brightness(0.96);
 }
 .cover-btn.is-disabled,
 .cover-btn:disabled {

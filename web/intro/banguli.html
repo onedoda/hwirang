@@ -7,7 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>방울이 소개 — 토리와 친구들</title>
-  <link rel="stylesheet" href="./styles.css?v=i29" />
+  <link rel="stylesheet" href="../anims/banguli/banguli-anim.css?v=i30" />
+  <link rel="stylesheet" href="./styles.css?v=i32" />
 </head>
 <body>
   <main class="phone theme-banguli" id="intro">
@@ -21,7 +22,10 @@
 
       <section class="hero" aria-label="지금의 방울이">
         <div class="hero-frame">
-          <img src="./assets/banguli-crayon.png" alt="지금의 방울이" />
+          <div class="hero-anim banguli" aria-label="지금의 방울이">
+            <img class="char-sprite banguli-body" src="../assets/layer_banguli.png?v=i30" alt="방울이" draggable="false" />
+            <img class="banguli-crown" src="../assets/layer_banguli_crown.png?v=i30" alt="" draggable="false" aria-hidden="true" />
+          </div>
         </div>
       </section>
 
@@ -74,6 +78,6 @@
       </nav>
     </div>
   </main>
-  <script src="./main.js?v=i29"></script>
+  <script src="./main.js?v=i32"></script>
 </body>
 </html>

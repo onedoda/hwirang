@@ -850,10 +850,35 @@
     window.addEventListener("pageshow", unlock);
   }
 
+  /** 메뉴 탭 인지용 짧은 햅틱 (Android 등 Vibration API 지원 기기) */
+  function tapHaptic(ms) {
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate(ms == null ? 12 : ms);
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  /** 터치에서 :active가 약해도 눌림이 바로 보이도록 */
+  function bindPressFeedback(el) {
+    if (!el) return;
+    if (el.disabled || el.getAttribute("aria-disabled") === "true" || el.classList.contains("is-disabled")) {
+      return;
+    }
+    const down = () => { el.classList.add("is-pressed"); };
+    const up = () => { el.classList.remove("is-pressed"); };
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerleave", up);
+    el.addEventListener("lostpointercapture", up);
+  }
+
   function setupCoverMenu(sfx) {
     const menu = document.getElementById("coverMenu");
     const startBtn = document.getElementById("startBtn");
     const backdrop = document.getElementById("menuBackdrop");
+    const panel = menu && menu.querySelector(".cover-menu-panel");
     if (!menu || !startBtn) return;
 
     function openMenu() {
@@ -865,20 +890,35 @@
     function closeMenu() {
       menu.hidden = true;
       startBtn.setAttribute("aria-expanded", "false");
+      startBtn.classList.remove("is-pressed");
     }
 
     startBtn.setAttribute("aria-expanded", "false");
     startBtn.setAttribute("aria-controls", "coverMenu");
-    startBtn.addEventListener("pointerdown", () => { if (sfx) sfx.unlock(); });
+    bindPressFeedback(startBtn);
+    startBtn.addEventListener("pointerdown", () => {
+      if (sfx) sfx.unlock();
+      tapHaptic(12);
+    });
     startBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (sfx) sfx.unlock();
       openMenu();
     });
+    if (panel) {
+      panel.querySelectorAll(".cover-btn").forEach((btn) => {
+        bindPressFeedback(btn);
+        if (btn.disabled || btn.getAttribute("aria-disabled") === "true" || btn.classList.contains("is-disabled")) {
+          return;
+        }
+        btn.addEventListener("pointerdown", () => tapHaptic(14), { passive: true });
+      });
+    }
     if (backdrop) {
       backdrop.addEventListener("click", (e) => {
         e.preventDefault();
+        tapHaptic(8);
         closeMenu();
       });
     }

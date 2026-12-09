@@ -1,0 +1,15 @@
+{
+  "id": "p09",
+  "kind": "scene",
+  "title": "지도",
+  "text": "「내비게이션 지도야. 화살표 따라가!」 토리는 집으로, 예쁜이는 무대로.",
+  "blank": false,
+  "prev": "p08",
+  "next": "p10",
+  "assetBase": "./assets/ep1/p09/",
+  "layers": [
+    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    { "id": "tori", "pack": "tori", "role": "char", "z": 2, "pos": { "left": 8, "top": 54, "width": 34 }, "alt": "토리" },
+    { "id": "yeppeuni", "pack": "yeppeuni", "role": "char", "z": 2, "pos": { "left": 52, "top": 46, "width": 40 }, "alt": "예쁜이" }
+  ]
+}

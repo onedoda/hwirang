@@ -1,0 +1,15 @@
+{
+  "id": "p08",
+  "kind": "scene",
+  "title": "무대로",
+  "text": "「그래도 춤이 좋아! 어디로 가?」「무대로!」",
+  "blank": false,
+  "prev": "p07",
+  "next": "p09",
+  "assetBase": "./assets/ep1/p08/",
+  "layers": [
+    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    { "id": "tori", "pack": "tori", "role": "char", "z": 2, "pos": { "left": 12, "top": 54, "width": 36 }, "alt": "토리" },
+    { "id": "yeppeuni", "pack": "yeppeuni", "role": "char", "z": 2, "pos": { "left": 48, "top": 46, "width": 42 }, "alt": "예쁜이" }
+  ]
+}

@@ -1,10 +1,15 @@
 {
   "id": "p02",
   "kind": "scene",
-  "title": "2",
-  "text": "",
-  "blank": true,
+  "title": "지나침",
+  "text": "박물관에 사자가 폴짝! 샤방샤방! 춤을 추고 있었어요. 그런데 토리는 못 보고 지나쳐 버렸어요.",
+  "blank": false,
   "prev": "p01",
   "next": "p03",
-  "layers": []
+  "assetBase": "./assets/ep1/p02/",
+  "layers": [
+    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    { "id": "yeppeuni", "pack": "yeppeuni", "role": "char", "z": 2, "pos": { "left": 30, "top": 42, "width": 42 }, "alt": "춤추는 사자" },
+    { "id": "tori", "pack": "tori", "role": "char", "z": 3, "pos": { "left": 58, "top": 58, "width": 32 }, "alt": "토리" }
+  ]
 }

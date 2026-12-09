@@ -5,6 +5,11 @@
 Thumbs.db
 Desktop.ini
 
+# Dependencies
+node_modules/
+web/assets/_imgtool/node_modules/
+web/assets/_imgtool/web/
+
 # QA / temp previews (not needed for deploy)
 동화/애니/표지/assets/qa_*
 동화/애니/표지/assets/preview_*
@@ -18,3 +23,8 @@ web/assets/preview_*
 
 .env
 .env.*
+
+# Narration raw masters (commit deployed .mp3 only)
+web/book/audio/**/*.wav
+web/book/audio/**/*.aiff
+web/book/audio/**/*.flac

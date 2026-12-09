@@ -1,6 +1,8 @@
 (() => {
-  const CACHE_BUST = "b36";
+  /* 북·나레이션 자산 버전 — index.html ?v= 와 동일하게 유지 */
+  const CACHE_BUST = "b40";
   const STORY_HUB = "/web/story/";
+  const COVER_HOME = "/";
   const TURN_MS = 1320;
   const SETTLE_MS = 220;
 
@@ -130,9 +132,40 @@
     return wrap;
   }
 
+  function renderYeppeuniPack(layer) {
+    const wrap = document.createElement("div");
+    wrap.className = "book-layer book-pack book-pack-yeppeuni";
+    wrap.dataset.role = layer.role || "char";
+    wrap.dataset.layerId = layer.id || "yeppeuni";
+    wrap.style.zIndex = String(layer.z || 2);
+    applyPos(wrap, layer.pos);
+
+    const root = document.createElement("div");
+    root.className = "yeppeuni";
+
+    const face = document.createElement("img");
+    face.className = "yeppeuni-face";
+    face.alt = layer.alt || "예쁜이";
+    face.draggable = false;
+    face.decoding = "async";
+    face.src = packAsset("yeppeuni", "layer_yeppeuni.png");
+
+    root.appendChild(face);
+    wrap.appendChild(root);
+    return wrap;
+  }
+
   function renderLayer(page, layer, opts) {
     if (layer.pack === "tori") {
       const el = renderToriPack(layer);
+      if (opts.interactive && layer.draggable && opts.phone) {
+        el.dataset.draggable = "true";
+        setupDrag(el, opts.phone);
+      }
+      return el;
+    }
+    if (layer.pack === "yeppeuni") {
+      const el = renderYeppeuniPack(layer);
       if (opts.interactive && layer.draggable && opts.phone) {
         el.dataset.draggable = "true";
         setupDrag(el, opts.phone);
@@ -359,14 +392,30 @@
   }
 
   /**
+   * @param {BookPage[]} story
+   * @param {number} focus
+   * @param {string} pageId
+   * @param {boolean} spreadMode
+   */
+  function visibleCovers(story, focus, pageId, spreadMode) {
+    if (!spreadMode) return !!(story[focus] && story[focus].id === pageId);
+    const start = spreadStart(focus);
+    const left = story[start];
+    const right = story[start + 1];
+    return (left && left.id === pageId) || (right && right.id === pageId);
+  }
+
+  /**
    * @param {HTMLElement} phone
    * @param {BookPage[]} story
    * @param {number} startIndex
+   * @param {{ audio?: { src?: string, cues?: Array<{ t: number, page: string }> }|null }} [opts]
    */
-  function mountStory(phone, story, startIndex) {
+  function mountStory(phone, story, startIndex, opts) {
     let focus = startIndex;
     let busy = false;
     let suppressClick = false;
+    let cueNav = false;
     /** @type {{ x: number, y: number, id: number }|null} */
     let swipe = null;
 
@@ -406,6 +455,38 @@
     board.append(spread, edgePrev, edgeNext);
     shell.append(board, live);
     phone.appendChild(shell);
+
+    const home = document.createElement("a");
+    home.className = "book-home";
+    home.href = COVER_HOME;
+    home.setAttribute("aria-label", "표지로");
+    home.innerHTML = '<span class="book-home-icon" aria-hidden="true"></span>';
+    shell.appendChild(home);
+
+    /** @type {ReturnType<typeof window.ToriNarration.create>|null} */
+    let narration = null;
+    if (window.ToriNarration && typeof window.ToriNarration.create === "function") {
+      narration = window.ToriNarration.create({
+        bookBase: BOOK_BASE,
+        audio: opts && opts.audio ? opts.audio : null,
+        onPageCue: (pageId) => {
+          if (busy || cueNav) return false;
+          const index = storyIndexOf(story, pageId);
+          if (index < 0) return false;
+          if (visibleCovers(story, focus, pageId, spreadOn())) return true;
+          cueNav = true;
+          goToIndex(index, { fromCue: true }).finally(() => {
+            cueNav = false;
+          });
+          return true;
+        },
+      });
+      narration.mountControls(shell);
+    }
+
+    home.addEventListener("click", () => {
+      if (narration) narration.pause();
+    });
 
     function spreadOn() {
       return phone.classList.contains("is-book-spread");
@@ -504,13 +585,43 @@
       }
     }
 
-    function commit(index) {
+    function commit(index, navOpts) {
       focus = index;
       paintStatic(focus);
       announce(focus);
       const id = story[focus].id;
       setUrl(id);
       document.title = "토리와 친구들 — 토리 이야기";
+      if (narration && !(navOpts && navOpts.fromCue)) {
+        narration.syncToPage(id);
+      }
+    }
+
+    /**
+     * @param {number} index
+     * @param {{ fromCue?: boolean }} [navOpts]
+     */
+    async function goToIndex(index, navOpts) {
+      if (busy) return;
+      if (index < 0 || index >= story.length) return;
+      if (index === focus) {
+        if (narration && !(navOpts && navOpts.fromCue)) narration.syncToPage(story[focus].id);
+        return;
+      }
+      const spreadMode = spreadOn();
+      const fromStart = spreadMode ? spreadStart(focus) : focus;
+      const toStart = spreadMode ? spreadStart(index) : index;
+      const delta = toStart - fromStart;
+      const step = spreadMode ? 2 : 1;
+      if (Math.abs(delta) === step) {
+        await turn(delta > 0 ? 1 : -1, navOpts);
+        return;
+      }
+      busy = true;
+      syncEdges();
+      commit(index, navOpts);
+      busy = false;
+      syncEdges();
     }
 
     function face(page, folio, side) {
@@ -540,12 +651,14 @@
 
     /**
      * @param {1|-1} dir
+     * @param {{ fromCue?: boolean }} [navOpts]
      */
-    async function turn(dir) {
+    async function turn(dir, navOpts) {
       if (busy) return;
       const spreadMode = spreadOn();
       const next = stepIndex(focus, dir, spreadMode, story.length);
       if (dir < 0 && next < 0) {
+        if (narration) narration.pause();
         location.assign(STORY_HUB);
         return;
       }
@@ -610,7 +723,7 @@
       });
       await waitTurn(sheet);
       // 최종 쪽을 먼저 깔고, 음영·장 오버레이를 짧게 페이드아웃한 뒤 제거
-      commit(next);
+      commit(next, navOpts);
       sheet.classList.add("is-settle");
       phone.classList.add("is-turn-settle");
       await new Promise((resolve) => window.setTimeout(resolve, SETTLE_MS));
@@ -670,6 +783,7 @@
       paintStatic(focus);
       announce(focus);
       syncEdges();
+      if (narration) narration.syncToPage(story[focus].id);
     });
 
     const onResize = () => {
@@ -690,6 +804,29 @@
     syncEdges();
     setUrl(story[focus].id);
     document.title = "토리와 친구들 — 토리 이야기";
+    if (narration) narration.syncToPage(story[focus].id);
+  }
+
+  /**
+   * @param {{ episodes?: Array<{ story?: string[], audio?: any, ready?: boolean }>, story?: string[] }} manifest
+   * @param {string[]} storyIds
+   */
+  function episodeAudioForStory(manifest, storyIds) {
+    const episodes = Array.isArray(manifest.episodes) ? manifest.episodes : [];
+    const first = storyIds[0];
+    for (let i = 0; i < episodes.length; i++) {
+      const ep = episodes[i];
+      const pages = Array.isArray(ep.story) ? ep.story : [];
+      if (first && pages.includes(first)) return ep.audio || null;
+      if (
+        storyIds.length &&
+        pages.length === storyIds.length &&
+        pages.every((id, idx) => id === storyIds[idx])
+      ) {
+        return ep.audio || null;
+      }
+    }
+    return null;
   }
 
   function setupPageSwipe(phone, page) {
@@ -719,6 +856,12 @@
     phone.dataset.page = page.id;
     const paper = renderPaper(page, { interactive: true, phone, folio: null, side: "right" });
     phone.appendChild(paper);
+    const home = document.createElement("a");
+    home.className = "book-home";
+    home.href = COVER_HOME;
+    home.setAttribute("aria-label", "표지로");
+    home.innerHTML = '<span class="book-home-icon" aria-hidden="true"></span>';
+    phone.appendChild(home);
     setupPageSwipe(phone, page);
   }
 
@@ -748,7 +891,8 @@
       try {
         const story = await Promise.all(storyIds.map((id) => loadPage(id)));
         const index = Math.max(0, story.findIndex((page) => page.id === requested));
-        mountStory(phone, story, index);
+        const audio = episodeAudioForStory(manifest, storyIds);
+        mountStory(phone, story, index, { audio });
       } catch (err) {
         console.error(err);
         showError(phone, "이야기 페이지를 불러오지 못했어요.", STORY_HUB, "이야기 목록으로");

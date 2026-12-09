@@ -15,7 +15,9 @@
   let scentIndex = 0;
 
   function sfx(name) {
-    if (window.PlaySfx && typeof window.PlaySfx[name] === "function") window.PlaySfx[name]();
+    if (!window.PlaySfx) return;
+    if (typeof window.PlaySfx.unlock === "function") window.PlaySfx.unlock();
+    if (typeof window.PlaySfx[name] === "function") window.PlaySfx[name]();
   }
 
   function setDots() {

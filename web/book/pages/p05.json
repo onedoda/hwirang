@@ -1,10 +1,35 @@
 {
   "id": "p05",
   "kind": "scene",
-  "title": "5",
-  "text": "",
-  "blank": true,
+  "title": "나가고 싶어",
+  "text": "「박물관 밖으로 나가고 싶어!」 토리가 말했어요. 「내가 문 비밀번호를 알고 있어!」",
+  "blank": false,
   "prev": "p04",
   "next": "p06",
-  "layers": []
+  "assetBase": "./assets/ep1/p05/",
+  "layers": [
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
+    {
+      "id": "yeppeuni",
+      "pack": "yeppeuni",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 34, "top": 40, "width": 42 },
+      "alt": "예쁜이",
+      "anims": ["wiggle"]
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "role": "char",
+      "z": 3,
+      "pos": { "left": 12, "top": 56, "width": 34 },
+      "alt": "토리"
+    }
+  ]
 }

@@ -1,14 +1,14 @@
 {
   "id": "p01",
   "kind": "scene",
-  "title": "1화",
+  "title": "토리와 예쁜 사자",
   "text": "",
   "blank": false,
   "prev": "story",
   "next": "p02",
+  "assetBase": "./assets/ep1/p01/",
   "heading": {
-    "eyebrow": "1화",
-    "lines": ["꼬리없는 다람쥐", "‘토리’"]
+    "lines": ["토리와 예쁜 사자"]
   },
   "layers": [
     {
@@ -16,8 +16,16 @@
       "pack": "tori",
       "role": "char",
       "z": 2,
-      "pos": { "left": 27, "top": 50, "width": 46 },
+      "pos": { "left": 12, "top": 52, "width": 36 },
       "alt": "토리"
+    },
+    {
+      "id": "yeppeuni",
+      "pack": "yeppeuni",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 52, "top": 48, "width": 40 },
+      "alt": "예쁜이"
     }
   ]
 }

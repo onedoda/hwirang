@@ -1432,6 +1432,177 @@
     });
   }
 
+  function registerHomeScreenWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    const swUrl = new URL("/sw.js", location.origin).href;
+    navigator.serviceWorker.register(swUrl).catch(() => { /* ignore */ });
+  }
+
+  function setupShortcutInstall(sfx, coach) {
+    const btn = document.getElementById("shortcutBtn");
+    const sheet = document.getElementById("shortcutSheet");
+    const backdrop = document.getElementById("shortcutBackdrop");
+    const closeBtn = document.getElementById("shortcutClose");
+    const action = document.getElementById("shortcutAction");
+    const body = document.getElementById("shortcutBody");
+    const steps = document.getElementById("shortcutSteps");
+    const toast = document.getElementById("coverToast");
+    if (!btn) return;
+
+    /** @type {Event|null} */
+    let deferred = null;
+    const ua = navigator.userAgent || "";
+    const isIos =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    const tap = createTapFeedback(sfx);
+
+    registerHomeScreenWorker();
+
+    function flashToast(msg) {
+      if (!toast || !msg) return;
+      toast.hidden = false;
+      toast.textContent = msg;
+      toast.classList.remove("is-on");
+      void toast.offsetWidth;
+      requestAnimationFrame(() => toast.classList.add("is-on"));
+      window.setTimeout(() => {
+        toast.classList.remove("is-on");
+        window.setTimeout(() => {
+          if (!toast.classList.contains("is-on")) {
+            toast.hidden = true;
+            toast.textContent = "";
+          }
+        }, 280);
+      }, 2200);
+    }
+
+    function setHintMode(mode) {
+      if (!sheet || !action || !body || !steps) return;
+      steps.hidden = true;
+      steps.innerHTML = "";
+      action.hidden = false;
+      if (mode === "ios") {
+        body.textContent = "아이폰·아이패드는 아래 순서대로 해 주세요.";
+        steps.hidden = false;
+        steps.innerHTML =
+          "<li>아래 공유 버튼(□↑)을 눌러요.</li>" +
+          "<li>「홈 화면에 추가」를 골라요.</li>" +
+          "<li>추가를 누르면 끝!</li>";
+        action.textContent = "알겠어요";
+        return;
+      }
+      body.textContent =
+        "이 브라우저는 버튼만으로 바로 추가가 안 돼요. 메뉴에서 해 주세요.";
+      steps.hidden = false;
+      steps.innerHTML =
+        "<li>주소창 옆 · 메뉴(⋮)를 열어요.</li>" +
+        "<li>「앱 설치」또는 「홈 화면에 추가」를 고르면 돼요.</li>";
+      action.textContent = "알겠어요";
+    }
+
+    function openSheet(mode) {
+      if (!sheet) return;
+      if (coach && coach.pause) coach.pause();
+      setHintMode(mode);
+      sheet.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeSheet() {
+      if (!sheet) return;
+      sheet.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      btn.classList.remove("is-pressed");
+      if (coach && coach.start) coach.start();
+    }
+
+    async function promptInstall() {
+      if (!deferred || typeof deferred.prompt !== "function") return false;
+      try {
+        deferred.prompt();
+        if (deferred.userChoice) await deferred.userChoice;
+      } catch (_) {
+        return false;
+      }
+      deferred = null;
+      return true;
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferred = e;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferred = null;
+      flashToast("홈 화면에 추가됐어!");
+      closeSheet();
+    });
+
+    btn.setAttribute("aria-expanded", "false");
+    if (sheet) btn.setAttribute("aria-controls", "shortcutSheet");
+    bindPressFeedback(btn, tap);
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (sfx) sfx.unlock();
+
+      if (isStandalone) {
+        flashToast("이미 홈 화면에 있어요!");
+        return;
+      }
+
+      /* Chrome/Android 등: 네이티브 설치창을 바로 띄움 (안내 시트 없음) */
+      if (deferred) {
+        await promptInstall();
+        return;
+      }
+
+      /* 설치 이벤트가 조금 늦게 오면 짧게 기다렸다가 재시도 */
+      await new Promise((r) => setTimeout(r, 280));
+      if (deferred) {
+        await promptInstall();
+        return;
+      }
+
+      /* iOS는 OS가 자동 추가 API를 막음 → 안내만 */
+      if (isIos) {
+        openSheet("ios");
+        return;
+      }
+
+      openSheet("manual");
+    });
+
+    if (action) {
+      action.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (sfx) sfx.unlock();
+        closeSheet();
+      });
+    }
+    if (backdrop) {
+      backdrop.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeSheet();
+      });
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeSheet();
+      });
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sheet && !sheet.hidden) closeSheet();
+    });
+  }
+
   function init() {
     ensurePhoneFrame();
     try {
@@ -1449,6 +1620,7 @@
     setupWorldState(sfx, coach);
     setupCharDrag(sfx, coach);
     setupCoverMenu(sfx, coach);
+    setupShortcutInstall(sfx, coach);
     // 첫 페인트·애니가 안정된 뒤 힌트
     setTimeout(() => coach.start(false), 900);
   }

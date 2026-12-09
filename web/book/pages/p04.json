@@ -1,10 +1,34 @@
 {
   "id": "p04",
   "kind": "scene",
-  "title": "4",
-  "text": "",
-  "blank": true,
+  "title": "통성명",
+  "text": "「나는 토리야!」「나는 예쁜이야! 춤추는 사자 예쁜이!」",
+  "blank": false,
   "prev": "p03",
   "next": "p05",
-  "layers": []
+  "assetBase": "./assets/ep1/p04/",
+  "layers": [
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 8, "top": 52, "width": 38 },
+      "alt": "토리"
+    },
+    {
+      "id": "yeppeuni",
+      "pack": "yeppeuni",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 48, "top": 46, "width": 44 },
+      "alt": "예쁜이"
+    }
+  ]
 }

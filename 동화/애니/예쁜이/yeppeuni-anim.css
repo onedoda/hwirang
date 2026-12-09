@@ -1,0 +1,35 @@
+/**
+ * 예쁜이 레이어 애니 자산
+ * 마크업: .yeppeuni > .yeppeuni-face
+ * 이미지: assets/layer_yeppeuni.png
+ */
+.yeppeuni {
+  transform-origin: 50% 85%;
+  animation: yeppeuni-breathe 3.2s ease-in-out infinite;
+}
+
+.yeppeuni-face {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  display: block;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.yeppeuni.dragging {
+  animation: none !important;
+}
+
+@keyframes yeppeuni-breathe {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  35% { transform: translateY(-1.4%) scale(1.02) rotate(-1.2deg); }
+  70% { transform: translateY(-0.6%) scale(1.01) rotate(1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yeppeuni {
+    animation: none !important;
+  }
+}

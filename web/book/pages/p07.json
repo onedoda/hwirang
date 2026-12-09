@@ -1,0 +1,15 @@
+{
+  "id": "p07",
+  "kind": "scene",
+  "title": "첫 바깥",
+  "text": "「밖에 나온 건 처음이야… 너무 무섭다.」",
+  "blank": false,
+  "prev": "p06",
+  "next": "p08",
+  "assetBase": "./assets/ep1/p07/",
+  "layers": [
+    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    { "id": "yeppeuni", "pack": "yeppeuni", "role": "char", "z": 2, "pos": { "left": 28, "top": 48, "width": 44 }, "alt": "예쁜이" },
+    { "id": "tori", "pack": "tori", "role": "char", "z": 3, "pos": { "left": 8, "top": 58, "width": 34 }, "alt": "토리" }
+  ]
+}

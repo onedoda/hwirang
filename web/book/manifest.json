@@ -1,35 +1,54 @@
 {
   "id": "tori-friends",
   "title": "토리와 친구들",
-  "version": 2,
+  "version": 4,
   "entry": "p01",
   "hub": "/web/story/",
   "episodes": [
     {
       "id": "ep1",
-      "label": "1화",
-      "title": "꼬리없는 다람쥐 ‘토리’",
-      "story": ["p01", "p02", "p03", "p04", "p05", "p06"],
+      "label": "",
+      "title": "토리와 예쁜 사자",
+      "story": ["p01", "p02", "p03", "p04", "p05", "p06", "p07", "p08", "p09", "p10", "p11", "p12"],
       "entry": "p01",
-      "ready": true
+      "ready": true,
+      "audio": {
+        "src": "./audio/ep1/narration.mp3",
+        "cues": [
+          { "t": 0, "page": "p01" },
+          { "t": 8, "page": "p02" },
+          { "t": 16, "page": "p03" },
+          { "t": 24, "page": "p04" },
+          { "t": 32, "page": "p05" },
+          { "t": 40, "page": "p06" },
+          { "t": 48, "page": "p07" },
+          { "t": 56, "page": "p08" },
+          { "t": 64, "page": "p09" },
+          { "t": 72, "page": "p10" },
+          { "t": 80, "page": "p11" },
+          { "t": 88, "page": "p12" }
+        ]
+      }
     },
     {
       "id": "ep2",
-      "label": "2화",
+      "label": "",
       "title": "",
       "story": [],
       "entry": null,
-      "ready": false
+      "ready": false,
+      "audio": null
     },
     {
       "id": "ep3",
-      "label": "3화",
+      "label": "",
       "title": "",
       "story": [],
       "entry": null,
-      "ready": false
+      "ready": false,
+      "audio": null
     }
   ],
-  "story": ["p01", "p02", "p03", "p04", "p05", "p06"],
-  "pages": ["cover", "p01", "p02", "p03", "p04", "p05", "p06"]
+  "story": ["p01", "p02", "p03", "p04", "p05", "p06", "p07", "p08", "p09", "p10", "p11", "p12"],
+  "pages": ["cover", "p01", "p02", "p03", "p04", "p05", "p06", "p07", "p08", "p09", "p10", "p11", "p12"]
 }

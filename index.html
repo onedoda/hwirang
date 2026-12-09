@@ -6,7 +6,13 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>토리와 친구들 — 표지</title>
+  <meta name="apple-mobile-web-app-title" content="토리와 친구들" />
+  <meta name="theme-color" content="#26cbfc" />
+  <title>토리와 친구들</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./web/icons/favicon-32.png?v=i2" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./web/icons/favicon-16.png?v=i2" />
+  <link rel="apple-touch-icon" href="./web/icons/apple-touch-icon.png?v=i2" />
+  <link rel="manifest" href="./web/icons/site.webmanifest?v=i2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" rel="stylesheet" />
@@ -17,10 +23,16 @@
   <link rel="stylesheet" href="./web/anims/sun-moon/sun-moon.css?v=m221" />
   <link rel="stylesheet" href="./web/anims/ginkgo/ginkgo-anim.css?v=m221" />
   <link rel="stylesheet" href="./web/stage.css?v=m225" />
-  <link rel="stylesheet" href="./web/styles.css?v=m252" />
+  <link rel="stylesheet" href="./web/styles.css?v=m255" />
 </head>
 <body>
   <main class="phone" id="cover" data-bg="meadow" data-season="meadow" data-night="0">
+    <div class="cover-topbar">
+      <button type="button" class="cover-shortcut" id="shortcutBtn" aria-haspopup="dialog" aria-controls="shortcutSheet">
+        <img class="cover-shortcut-icon" src="./web/icons/favicon-32.png?v=i2" alt="" width="18" height="18" decoding="async" />
+        <span>홈화면 추가</span>
+      </button>
+    </div>
     <div class="layer bg-wrap" id="bgWrap">
       <img class="bg bg-layer is-sky-day" id="bgA" src="./web/assets/layer_meadow_sky.jpg?v=m251" alt="" draggable="false" decoding="async" fetchpriority="high" />
       <!-- 밤하늘은 첫 페인트 후 JS가 채움 (초기 로드 절약) -->
@@ -96,10 +108,22 @@
         <a class="cover-btn" href="./web/about/">작가 소개</a>
       </nav>
     </div>
+
+    <div class="shortcut-sheet" id="shortcutSheet" hidden role="dialog" aria-modal="true" aria-labelledby="shortcutTitle">
+      <button type="button" class="shortcut-sheet-backdrop" id="shortcutBackdrop" aria-label="닫기"></button>
+      <div class="shortcut-sheet-panel">
+        <img class="shortcut-sheet-preview" src="./web/icons/icon-192.png?v=i2" alt="" width="72" height="72" decoding="async" />
+        <h2 class="shortcut-sheet-title" id="shortcutTitle">홈 화면에 바로가기</h2>
+        <p class="shortcut-sheet-body" id="shortcutBody">이 버튼을 누르면 바로가기를 만들 수 있어요.</p>
+        <ol class="shortcut-sheet-steps" id="shortcutSteps" hidden></ol>
+        <button type="button" class="cover-btn shortcut-sheet-action" id="shortcutAction">추가하기</button>
+        <button type="button" class="shortcut-sheet-close" id="shortcutClose">닫기</button>
+      </div>
+    </div>
   </main>
   <script src="./web/title/tori-title-anim.js?v=m221"></script>
   <script src="./web/anims/sun-moon/sun-moon.js?v=m221"></script>
   <script src="./web/anims/ginkgo/ginkgo.js?v=m221"></script>
-  <script src="./web/main.js?v=m252"></script>
+  <script src="./web/main.js?v=m254"></script>
 </body>
 </html>

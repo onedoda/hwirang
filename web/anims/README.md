@@ -9,4 +9,16 @@
 | `yoni/` | `yoni-anim.css` |
 | `sun-moon/` | `sun-moon.css` + `sun-moon.js` (`ToriSunMoonAnim`) |
 | `clouds/` | `cloud-drift.css` |
+| `ginkgo/` | `ginkgo-anim.css` + `ginkgo.js` (`ToriGinkgoAnim`) |
 | (`../title/`) | `tori-title-anim.css/js` (`ToriTitleAnim`) |
+
+## 동기화
+
+원본을 고친 뒤 배포본에 복사:
+
+```bash
+node web/assets/_imgtool/sync_anims.js
+```
+
+미리보기만: `node web/assets/_imgtool/sync_anims.js --dry`  
+빌드 파이프라인에 넣지 않는다 — 필요할 때 수동 실행.

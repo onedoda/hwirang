@@ -1,0 +1,31 @@
+{
+  "name": "토리와 친구들",
+  "short_name": "토리와 친구들",
+  "description": "휘랑이가 만든 상상 속 친구들의 동화",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#b8e8fc",
+  "theme_color": "#26cbfc",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/web/icons/icon-192.png?v=i2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/web/icons/icon-512.png?v=i2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/web/icons/icon-512.png?v=i2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

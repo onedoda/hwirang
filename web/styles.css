@@ -65,6 +65,128 @@
   z-index: 1;
 }
 
+/* 표지 상단 바로가기 */
+.cover-topbar {
+  position: absolute;
+  top: 2.2%;
+  right: 3.2%;
+  z-index: 18;
+  pointer-events: none;
+}
+.cover-shortcut {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: "Gamja Flower", "Apple SD Gothic Neo", "Malgun Gothic", cursive;
+  font-size: clamp(13px, 3.4vw, 16px);
+  letter-spacing: 0.02em;
+  color: #4a3428;
+  padding: 0.38em 0.75em 0.38em 0.45em;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, #5c3d2e 45%, transparent);
+  background: rgba(255, 252, 245, 0.42);
+  box-shadow: 0 1px 6px rgba(60, 40, 30, 0.08);
+  backdrop-filter: blur(2px);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.cover-shortcut:active,
+.cover-shortcut.is-pressed {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.96);
+}
+.cover-shortcut-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.shortcut-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: end center;
+  padding: 0 4% 6%;
+}
+.shortcut-sheet[hidden] {
+  display: none !important;
+}
+.shortcut-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(40, 28, 22, 0.35);
+  cursor: pointer;
+}
+.shortcut-sheet-panel {
+  position: relative;
+  z-index: 1;
+  width: min(92%, 320px);
+  padding: 1.1rem 1.15rem 1rem;
+  border-radius: 22px 26px 18px 22px / 24px 18px 26px 20px;
+  background: rgba(255, 252, 245, 0.96);
+  border: 2.5px solid #5c3d2e;
+  box-shadow: 0 10px 28px rgba(40, 28, 22, 0.22);
+  text-align: center;
+  color: #4a3428;
+}
+.shortcut-sheet-preview {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 0.55rem;
+  border-radius: 16px;
+  object-fit: cover;
+  box-shadow: 0 3px 10px rgba(60, 40, 30, 0.18);
+}
+.shortcut-sheet-title {
+  font-family: "Gamja Flower", "Apple SD Gothic Neo", cursive;
+  font-size: clamp(1.25rem, 5vw, 1.55rem);
+  font-weight: 400;
+  margin-bottom: 0.35rem;
+}
+.shortcut-sheet-body {
+  font-family: "Gamja Flower", "Apple SD Gothic Neo", cursive;
+  font-size: clamp(0.95rem, 3.6vw, 1.1rem);
+  line-height: 1.4;
+  color: #6b5344;
+  margin-bottom: 0.75rem;
+}
+.shortcut-sheet-steps {
+  list-style: decimal;
+  text-align: left;
+  margin: 0 0 0.85rem 1.2rem;
+  padding: 0;
+  font-family: "Gamja Flower", "Apple SD Gothic Neo", cursive;
+  font-size: clamp(0.92rem, 3.4vw, 1.05rem);
+  line-height: 1.45;
+  color: #5a4038;
+}
+.shortcut-sheet-steps[hidden] {
+  display: none !important;
+}
+.shortcut-sheet-action {
+  width: 100%;
+  margin-bottom: 0.45rem;
+}
+.shortcut-sheet-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font-family: "Gamja Flower", "Apple SD Gothic Neo", cursive;
+  font-size: 0.95rem;
+  color: #8a6a5a;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+}
+
 /* 표지 공통 필 버튼 (시작하기·메뉴) */
 .cover-btn {
   display: inline-flex;
@@ -110,6 +232,20 @@
   cursor: default;
   pointer-events: none;
   box-shadow: none;
+}
+
+/* 시작하기만 홈화면 추가와 같은 투명도 — 메뉴 버튼은 .cover-btn 유지 */
+#startBtn.cover-btn {
+  border: 1.5px solid color-mix(in srgb, #5c3d2e 45%, transparent);
+  background: rgba(255, 252, 245, 0.42);
+  box-shadow: 0 1px 6px rgba(60, 40, 30, 0.08);
+  backdrop-filter: blur(2px);
+}
+#startBtn.cover-btn:active:not(.is-disabled):not(:disabled),
+#startBtn.cover-btn.is-pressed:not(.is-disabled):not(:disabled) {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 2px 5px rgba(92, 61, 46, 0.15);
+  filter: none;
 }
 
 /* 타이틀 + 시작하기 */

@@ -329,9 +329,26 @@ html, body {
   top: -10%;
   width: 26%;
 }
+.about-card.is-seorang .card-deco {
+  top: -6%;
+  width: 30%;
+}
 .about-card.is-mom .card-deco {
-  top: -8%;
-  width: 32%;
+  top: -10%;
+  width: 28%;
+}
+/* 표지용 .moon 절대좌표를 카드 장식용으로 덮어씀 — bob·glow만 재사용 */
+.about-card.is-mom .about-moon.moon {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  transform: none;
+  pointer-events: none;
+  cursor: default;
+}
+.about-card.is-mom .about-moon.moon::before {
+  display: none;
 }
 
 .about-card.is-hwirang {
@@ -340,6 +357,13 @@ html, body {
   --person-soft: #a0144c;
   --person-stroke: rgba(180, 20, 90, 0.28);
   padding-right: 26%;
+}
+.about-card.is-seorang {
+  --card-stroke: #f0a0c8;
+  --person: #c45a8c;
+  --person-soft: #a84874;
+  --person-stroke: rgba(180, 70, 120, 0.26);
+  padding-right: 28%;
 }
 .about-card.is-dad {
   --card-stroke: #6b9bff;
@@ -353,7 +377,7 @@ html, body {
   --person: #3f7a22;
   --person-soft: #35681c;
   --person-stroke: rgba(50, 110, 30, 0.28);
-  padding-right: 28%;
+  padding-right: 24%;
 }
 
 .about-name {

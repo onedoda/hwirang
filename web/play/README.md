@@ -9,4 +9,5 @@
 | `/web/play/acorn` | 도토리 모으기 | 토리 |
 | `/web/play/pattern` | 꽃무늬 입히기 | 요니 |
 
-자산: `web/assets/layer_*` 재사용. SFX: `sfx.js`.
+자산: `web/assets/layer_*` 재사용. SFX: `sfx.js`.  
+공통 탭 피드백: `shared.js` (`PlayShared`) → `main.js`에서 로드.

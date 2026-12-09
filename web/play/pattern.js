@@ -28,7 +28,9 @@
   let wins = 0;
 
   function sfx(name) {
-    if (window.PlaySfx && typeof window.PlaySfx[name] === "function") window.PlaySfx[name]();
+    if (!window.PlaySfx) return;
+    if (typeof window.PlaySfx.unlock === "function") window.PlaySfx.unlock();
+    if (typeof window.PlaySfx[name] === "function") window.PlaySfx[name]();
   }
 
   function setDots() {
@@ -138,6 +140,9 @@
 
     const onDown = (e) => {
       if (locked || btn.classList.contains("is-used")) return;
+      if (window.PlaySfx && typeof window.PlaySfx.unlock === "function") {
+        window.PlaySfx.unlock();
+      }
       dragging = true;
       pointerId = e.pointerId;
       btn.setPointerCapture(pointerId);

@@ -944,10 +944,17 @@
       let h = parseFloat(cs.getPropertyValue("--phone-h"));
       if (!(w >= 80 && h >= 120)) {
         const landscape = vw > vh;
-        const maxW = vw >= 1280 ? 520 : vw >= 900 || (landscape && vw >= 740) ? 480 : vw;
-        const gutter = vw >= 700 || vw / vh >= 10 / 16 ? (vw >= 1280 ? 32 : vw >= 900 || (landscape && vw >= 740) ? 24 : 16) : 0;
-        w = Math.min(vw - 2 * gutter, ((vh - 2 * gutter) * 9) / 16, maxW);
-        h = (w * 16) / 9;
+        const tallPhone = !landscape && vw < 700 && vw / vh <= 10 / 16;
+        const maxW = vw >= 1600 ? 720 : vw >= 1280 ? 660 : vw >= 900 || (landscape && vw >= 740) ? 580 : vw;
+        const gutter = vw >= 700 || vw / vh >= 10 / 16 ? (vw >= 1280 ? 14 : vw >= 900 || (landscape && vw >= 740) ? 12 : 16) : 0;
+        if (tallPhone) {
+          /* cover: 아래 검은 여백 없이 높이 우선 */
+          w = Math.max(vw, (vh * 9) / 16);
+          h = Math.max(vh, (vw * 16) / 9);
+        } else {
+          w = Math.min(vw - 2 * gutter, ((vh - 2 * gutter) * 9) / 16, maxW);
+          h = (w * 16) / 9;
+        }
       }
       phone.style.width = `${Math.max(w, 1)}px`;
       phone.style.height = `${Math.max(h, 1)}px`;
@@ -1278,45 +1285,35 @@
 
     let toastPlace = "start";
 
-    /** start=시작하기 아래 · sun=햇님 오른쪽 · moon=달님 왼쪽 */
+    /*
+      sun/moon 토스트는 올라간 home 좌표에 고정.
+      (튕김 애니 중 getBoundingClientRect 하면 위치가 매번 달라짐)
+      햇님 home≈left 40%·top 1.2%·w 26% → 오른쪽
+      달님 home≈left 60%·top 1.8%·w 22% → 왼쪽
+    */
     function placeToast(mode) {
       if (!toast) return;
       toastPlace = mode || "start";
       toast.dataset.place = toastPlace;
+
+      if (toastPlace === "sun") {
+        toast.style.left = "55%";
+        toast.style.top = "12%";
+        return;
+      }
+
+      if (toastPlace === "moon") {
+        toast.style.left = "47%";
+        toast.style.top = "12%";
+        return;
+      }
+
+      // 계절 등: 시작하기 바로 아래
       const phoneRect = cover.getBoundingClientRect();
       if (phoneRect.width < 1) return;
       const px = (v) => ((v - phoneRect.left) / phoneRect.width) * 100;
       const py = (v) => ((v - phoneRect.top) / phoneRect.height) * 100;
       const tw = Math.min(40, Math.max(14, (toast.offsetWidth / phoneRect.width) * 100 || 22));
-      const th = Math.min(8, Math.max(3, (toast.offsetHeight / phoneRect.height) * 100 || 4));
-
-      if (toastPlace === "sun") {
-        const sun = document.getElementById("charSun");
-        if (!sun) return;
-        const r = sun.getBoundingClientRect();
-        let left = px(r.right) + 1.2;
-        let top = py(r.top + r.height * 0.42);
-        left = Math.min(98 - tw * 0.15, Math.max(2, left));
-        top = Math.min(96 - th * 0.5, Math.max(th * 0.5 + 1, top));
-        toast.style.left = `${left}%`;
-        toast.style.top = `${top}%`;
-        return;
-      }
-
-      if (toastPlace === "moon") {
-        const moon = document.getElementById("charMoon");
-        if (!moon) return;
-        const r = moon.getBoundingClientRect();
-        let left = px(r.left) - 1.2;
-        let top = py(r.top + r.height * 0.42);
-        left = Math.min(98, Math.max(tw * 0.55 + 1, left));
-        top = Math.min(96 - th * 0.5, Math.max(th * 0.5 + 1, top));
-        toast.style.left = `${left}%`;
-        toast.style.top = `${top}%`;
-        return;
-      }
-
-      // 계절 등: 시작하기 바로 아래
       const btn = document.getElementById("startBtn");
       if (!btn) return;
       const br = btn.getBoundingClientRect();
@@ -1603,7 +1600,19 @@
     });
   }
 
+  function markStandalone() {
+    try {
+      const on =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (on) document.documentElement.classList.add("is-standalone");
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
   function init() {
+    markStandalone();
     ensurePhoneFrame();
     try {
       if (window.ToriTitleAnim) {

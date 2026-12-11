@@ -193,9 +193,28 @@ img.book-layer {
   left: auto;
   right: auto;
   top: auto;
-  width: 84%;
+  width: 90%;
   margin: 0;
   padding: 0.2em 0.4em;
+  text-align: center;
+}
+/* 가로·PC 펼침: 제목 한 줄 (예: 토리와 예쁜 사자) */
+.book-paper.is-caption-only > .book-heading.is-spread-title .book-heading-title {
+  font-size: clamp(1.2rem, 2.55vw, 1.85rem);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.book-paper.is-caption-only > .book-heading.is-spread-title .book-heading-line {
+  display: inline;
+}
+.book-paper.is-caption-only > .book-heading.is-spread-title .book-heading-line + .book-heading-line {
+  margin-left: 0.22em;
+}
+.book-paper.is-caption-only > .book-heading.is-spread-title .book-heading-line.is-emphasis,
+.book-paper.is-caption-only > .book-heading.is-spread-title .book-heading-line-2.is-emphasis {
+  margin-top: 0;
+  font-size: 1em;
 }
 .book-paper.is-caption-only > .book-caption.is-caption-center {
   position: relative;
@@ -245,6 +264,14 @@ img.book-layer {
   gap: 0.4rem;
   pointer-events: none;
 }
+html.is-standalone .book-top-nav {
+  top: calc(2.2% + var(--safe-top, env(safe-area-inset-top, 0px)));
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .book-top-nav {
+    top: calc(2.2% + var(--safe-top, env(safe-area-inset-top, 0px)));
+  }
+}
 .book-home,
 .book-ep-start {
   width: 36px;
@@ -290,6 +317,14 @@ img.book-layer {
   top: 1.4%;
   left: 1.6%;
 }
+html.is-standalone .phone.is-book-spread .book-top-nav {
+  top: calc(1.4% + var(--safe-top, env(safe-area-inset-top, 0px)));
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .phone.is-book-spread .book-top-nav {
+    top: calc(1.4% + var(--safe-top, env(safe-area-inset-top, 0px)));
+  }
+}
 
 /* 나레이션 컨트롤 — 책 상단 오른쪽 */
 .book-audio {
@@ -309,6 +344,14 @@ img.book-layer {
   box-shadow: 0 2px 10px rgba(60, 40, 30, 0.1);
   backdrop-filter: blur(3px);
   pointer-events: auto;
+}
+html.is-standalone .book-audio {
+  top: calc(2.2% + var(--safe-top, env(safe-area-inset-top, 0px)));
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .book-audio {
+    top: calc(2.2% + var(--safe-top, env(safe-area-inset-top, 0px)));
+  }
 }
 
 .book-audio-toggle,
@@ -413,30 +456,19 @@ html:has(.is-book) {
 }
 
 .phone.is-book {
-  background: #f4ead7;
+  background: #f8f2e6;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-/* 단페이지: 녹색 가죽만 바깥 입체 / 흰 장은 표지 위(안쪽) */
+/* 단페이지·바로가기: 초록 겉표지 없이 종이만 */
 .phone.is-book:not(.is-book-spread) {
-  background:
-    linear-gradient(
-      90deg,
-      #1a3d28 0 2.2%,
-      #2a5540 2.2% 3.5%,
-      #f4ead7 3.5% 100%
-    );
-  border-radius: var(--stage-radius, 18px) calc(var(--stage-radius, 18px) * 0.55) calc(var(--stage-radius, 18px) * 0.55) var(--stage-radius, 18px);
-  box-shadow:
-    /* 바깥 = 녹색 가죽 두께만 (흰 종이 없음) */
-    2px 1px 0 #2f5a42,
-    3px 2px 0 #254836,
-    4px 3px 0 #1e3a2a,
-    5px 4px 0 #162e20,
-    6px 5px 0 #0f2018,
-    8px 8px 10px rgba(12, 28, 18, 0.16),
-    12px 14px 28px rgba(12, 28, 18, 0.28),
-    inset 0 1px 0 rgba(160, 200, 170, 0.12),
-    inset 0 -2px 6px rgba(8, 20, 12, 0.2);
+  background: #f8f2e6;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  max-width: none;
+  max-height: none;
 }
 
 .book-shell,
@@ -1274,87 +1306,30 @@ html:has(.is-book) {
 }
 
 .phone.is-book.is-book-spread {
-  background: transparent;
+  background: #f8f2e6;
   box-shadow: none;
   border-radius: 0;
-  overflow: visible;
+  overflow: hidden;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .phone.is-book.is-book-spread .book-board {
-  /* 짙은 녹색 가죽 = 맨 아래 입체. 흰·크림 적층 절대 없음 */
-  background:
-    radial-gradient(ellipse 70% 50% at 25% 18%, rgba(90, 140, 100, 0.35), transparent 55%),
-    radial-gradient(ellipse 55% 45% at 78% 82%, rgba(10, 28, 18, 0.45), transparent 50%),
-    linear-gradient(
-      125deg,
-      #243f30 0%,
-      #2f5540 28%,
-      #1e3a2a 55%,
-      #355c44 78%,
-      #1a3224 100%
-    );
-  border-radius: 8px 14px 14px 8px;
-  /* 두께 그림자는 ::after 녹색 블록으로 — box-shadow 반투명이 흰 장처럼 보이던 것 방지 */
-  box-shadow:
-    inset 0 1px 0 rgba(160, 200, 170, 0.18),
-    inset 0 -5px 12px rgba(8, 20, 12, 0.42),
-    inset 4px 0 10px rgba(8, 20, 12, 0.24),
-    inset -3px 0 8px rgba(8, 20, 12, 0.18);
-  overflow: visible;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
-.phone.is-book.is-book-spread .book-board::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  overflow: hidden;
-  opacity: 0.42;
-  mix-blend-mode: soft-light;
-  /* 가죽 결 — 조금 더 거친 노이즈 */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23a8c4b0' surfaceScale='1.4'%3E%3CfeDistantLight azimuth='225' elevation='48'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-/* 표지 두께 + 바닥 그림자 — 전부 짙은 녹색 (옅은 띠=흰 장처럼 보이던 원인 제거) */
+.phone.is-book.is-book-spread .book-board::before,
 .phone.is-book.is-book-spread .book-board::after {
-  content: "";
-  position: absolute;
-  /* 오른쪽·아래로만 밀려 가죽 두께 */
-  top: 4px;
-  left: 4px;
-  right: -8px;
-  bottom: -8px;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: 6px 16px 18px 10px;
-  background:
-    linear-gradient(
-      145deg,
-      #243f30 0%,
-      #1a3224 40%,
-      #0c1c14 75%,
-      #07110c 100%
-    );
-  box-shadow:
-    0 6px 10px rgba(4, 12, 8, 0.45),
-    0 16px 32px rgba(4, 12, 8, 0.38);
+  content: none;
 }
 
 .phone.is-book.is-book-spread .book-spread {
-  /* 종이는 표지 안·위. 흰 적층 라인·밝은 테두리 없음 */
-  top: 3.2%;
-  right: 4.2%;
-  bottom: 4.6%;
-  left: 3.6%;
+  inset: 0;
   z-index: 1;
-  border-radius: 2px 4px 4px 2px;
+  border-radius: 0;
   overflow: hidden;
-  box-shadow:
-    0 0 0 1px rgba(20, 40, 28, 0.22),
-    /* 가죽 위에 앉는 어두운 접촉 그림자만 */
-    1px 2px 3px rgba(6, 16, 10, 0.28),
-    2px 5px 12px rgba(6, 16, 10, 0.2),
-    inset -1px 0 0 rgba(90, 70, 40, 0.08);
+  box-shadow: none;
 }
 
 .phone.is-book.is-book-spread .book-page-left {
@@ -1451,5 +1426,36 @@ html:has(.is-book) {
   .phone.is-book:not(.is-book-spread).is-turning-backward .book-page-right::after {
     animation: none !important;
     opacity: 0;
+  }
+}
+
+/* 홈화면 바로가기: 밑장 음영·filter 깜빡임이 브라우저보다 심함 → 완화 */
+html.is-standalone .phone.is-book.is-turning-forward .book-page-left::after,
+html.is-standalone .phone.is-book.is-turning-backward .book-page-right::after,
+html.is-standalone .phone.is-book:not(.is-book-spread).is-turning-forward .book-page-right::after,
+html.is-standalone .phone.is-book:not(.is-book-spread).is-turning-backward .book-page-right::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+html.is-standalone .phone.is-book .book-turn.is-forward,
+html.is-standalone .phone.is-book .book-turn.is-backward,
+html.is-standalone .phone.is-book .book-turn.is-forward.is-go,
+html.is-standalone .phone.is-book .book-turn.is-backward.is-go {
+  filter: none !important;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .phone.is-book.is-turning-forward .book-page-left::after,
+  .phone.is-book.is-turning-backward .book-page-right::after,
+  .phone.is-book:not(.is-book-spread).is-turning-forward .book-page-right::after,
+  .phone.is-book:not(.is-book-spread).is-turning-backward .book-page-right::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  .phone.is-book .book-turn.is-forward,
+  .phone.is-book .book-turn.is-backward,
+  .phone.is-book .book-turn.is-forward.is-go,
+  .phone.is-book .book-turn.is-backward.is-go {
+    filter: none !important;
   }
 }

@@ -1,6 +1,6 @@
 (() => {
   /* 북·나레이션 자산 버전 — index.html ?v= 와 동일하게 유지 */
-  const CACHE_BUST = "b213";
+  const CACHE_BUST = "b217";
   const STORY_HUB = "/web/story/";
   const COVER_HOME = "/";
   const TURN_MS = 1320;
@@ -519,16 +519,28 @@
     location.replace(page.url || "/");
   }
 
+  function viewportSize() {
+    const vv = window.visualViewport;
+    const w = Math.round((vv && vv.width) || window.innerWidth || 0);
+    const h = Math.round((vv && vv.height) || window.innerHeight || 0);
+    return { w: Math.max(0, w), h: Math.max(0, h) };
+  }
+
   /**
    * 세로(폰·패드) = 한 쪽(그림+캡션).
-   * 가로(폰·패드)와 PC(폭 1100+) = 왼쪽 그림, 오른쪽 캡션.
+   * 가로(폰·패드)·PC·바로가기 가로 = 왼쪽 그림, 오른쪽 캡션.
    * @returns {boolean}
    */
   function wantsSpread() {
-    const w = window.innerWidth || 0;
-    const h = window.innerHeight || 0;
+    const { w, h } = viewportSize();
     if (w >= 1100) return true;
-    return w > h;
+    if (w > h) return true;
+    try {
+      if (window.matchMedia("(orientation: landscape)").matches) return true;
+    } catch (_) {
+      /* ignore */
+    }
+    return false;
   }
 
   function storyIndexOf(pages, id) {
@@ -963,31 +975,20 @@
       const on = wantsSpread();
       const was = spreadOn();
       phone.classList.toggle("is-book-spread", on);
+      const { w: vw, h: vh } = viewportSize();
       if (on) {
-        const gutter = 28;
-        const ratio = 1.22;
-        const vw = window.innerWidth || 1024;
-        const vh = window.innerHeight || 768;
-        let height = Math.max(320, vh - gutter * 2);
-        let width = height * ratio;
-        const maxW = Math.max(480, vw - gutter * 2);
-        if (width > maxW) {
-          width = maxW;
-          height = width / ratio;
-        }
+        /* 가로·PC·바로가기 가로: 초록 겉표지 없음. 세로 우선 9:16 두 쪽 */
+        const ratio = 9 / 8;
+        const height = Math.max(1, Math.min(vh || 768, (vw || 1024) / ratio));
+        const width = height * ratio;
         phone.style.width = `${Math.round(width)}px`;
         phone.style.height = `${Math.round(height)}px`;
       } else {
-        phone.style.width = "";
-        phone.style.height = "";
-        const r = phone.getBoundingClientRect();
-        if (r.width < 80 || r.height < 120) {
-          const vw = window.innerWidth || 360;
-          const vh = window.innerHeight || 640;
-          const w = Math.min(vw, (vh * 9) / 16);
-          phone.style.width = `${Math.max(w, 1)}px`;
-          phone.style.height = `${Math.max((w * 16) / 9, 1)}px`;
-        }
+        /* 세로·바로가기: 초록 겉표지 없음. 세로 높이 우선 cover(9:16) */
+        const width = Math.max(vw || 360, ((vh || 640) * 9) / 16);
+        const height = Math.max(vh || 640, ((vw || 360) * 16) / 9);
+        phone.style.width = `${Math.max(1, Math.round(width))}px`;
+        phone.style.height = `${Math.max(1, Math.round(height))}px`;
       }
       return was !== on;
     }
@@ -1242,17 +1243,24 @@
         } else {
           paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
         }
+      } else {
+        paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
       }
       commit(next, navOpts);
       /*
         3D 장에 opacity 페이드(is-settle)를 주면 일부 브라우저에서
         backface-visibility가 깨지며 이전 면(앞면)이 한 프레임 비친다.
-        → 밑장을 맞춘 뒤 장은 바로 제거한다.
+        → 밑장을 맞춘 뒤 장은 숨기고(바로가기/WebKit 깜빡임 완화) 다음 프레임에 제거.
        */
+      sheet.style.visibility = "hidden";
+      sheet.style.pointerEvents = "none";
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
       sheet.remove();
       phone.classList.add("is-turn-settle");
       phone.classList.remove("is-turning-forward", "is-turning-backward");
-      await new Promise((resolve) => window.setTimeout(resolve, Math.min(SETTLE_MS, 120)));
+      await new Promise((resolve) => window.setTimeout(resolve, Math.min(SETTLE_MS, 80)));
       phone.classList.remove("is-turn-settle");
       busy = false;
       syncEdges();
@@ -1322,6 +1330,9 @@
     };
     window.addEventListener("resize", onResize);
     window.addEventListener("orientationchange", () => setTimeout(onResize, 60));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", onResize);
+    }
 
     layoutFrame();
     paintStatic(focus);
@@ -1420,7 +1431,19 @@
     return fetchJson(pageUrl(id));
   }
 
+  function markStandalone() {
+    try {
+      const on =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (on) document.documentElement.classList.add("is-standalone");
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
   async function init() {
+    markStandalone();
     const phone = document.getElementById("book");
     if (!phone) return;
     ensureCrayonFilter();

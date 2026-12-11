@@ -6,12 +6,21 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>토리 이야기 — 토리와 친구들</title>
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+          document.documentElement.classList.add("is-standalone");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" />
-  <link rel="stylesheet" href="../stage.css?v=m225" />
+  <link rel="stylesheet" href="../stage.css?v=m226" />
   <link rel="stylesheet" href="../anims/yeppeuni/yeppeuni-anim.css?v=s7" />
-  <link rel="stylesheet" href="./styles.css?v=s7" />
+  <link rel="stylesheet" href="./styles.css?v=s8" />
 </head>
 <body>
   <main class="phone hub-body" id="story">
@@ -65,6 +74,6 @@
       </nav>
     </div>
   </main>
-  <script src="./main.js?v=s1"></script>
+  <script src="./main.js?v=s2"></script>
 </body>
 </html>

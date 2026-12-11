@@ -9,6 +9,15 @@
   <meta name="apple-mobile-web-app-title" content="토리와 친구들" />
   <meta name="theme-color" content="#26cbfc" />
   <title>토리와 친구들</title>
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+          document.documentElement.classList.add("is-standalone");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" type="image/png" sizes="32x32" href="./web/icons/favicon-32.png?v=i2" />
   <link rel="icon" type="image/png" sizes="16x16" href="./web/icons/favicon-16.png?v=i2" />
   <link rel="apple-touch-icon" href="./web/icons/apple-touch-icon.png?v=i2" />
@@ -22,8 +31,8 @@
   <link rel="stylesheet" href="./web/anims/yoni/yoni-anim.css?v=m221" />
   <link rel="stylesheet" href="./web/anims/sun-moon/sun-moon.css?v=m221" />
   <link rel="stylesheet" href="./web/anims/ginkgo/ginkgo-anim.css?v=m221" />
-  <link rel="stylesheet" href="./web/stage.css?v=m225" />
-  <link rel="stylesheet" href="./web/styles.css?v=m255" />
+  <link rel="stylesheet" href="./web/stage.css?v=m226" />
+  <link rel="stylesheet" href="./web/styles.css?v=m257" />
 </head>
 <body>
   <main class="phone" id="cover" data-bg="meadow" data-season="meadow" data-night="0">
@@ -124,6 +133,6 @@
   <script src="./web/title/tori-title-anim.js?v=m221"></script>
   <script src="./web/anims/sun-moon/sun-moon.js?v=m221"></script>
   <script src="./web/anims/ginkgo/ginkgo.js?v=m221"></script>
-  <script src="./web/main.js?v=m254"></script>
+  <script src="./web/main.js?v=m257"></script>
 </body>
 </html>

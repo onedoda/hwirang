@@ -73,6 +73,15 @@
   z-index: 18;
   pointer-events: none;
 }
+/* 바로가기: 노치·상태바 아래로 버튼 */
+html.is-standalone .cover-topbar {
+  top: calc(2.2% + var(--safe-top, env(safe-area-inset-top, 0px)));
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .cover-topbar {
+    top: calc(2.2% + var(--safe-top, env(safe-area-inset-top, 0px)));
+  }
+}
 .cover-shortcut {
   pointer-events: auto;
   display: inline-flex;
@@ -746,6 +755,7 @@
 .cover-toast[data-place="start"] {
   transform: translate(-50%, 0) rotate(-1deg);
 }
+/* 올라간 햇님 오른쪽 · 달님 왼쪽 — JS가 left/top % 고정 */
 .cover-toast[data-place="sun"] {
   transform: translate(0, -50%) rotate(-1deg);
 }

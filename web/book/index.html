@@ -7,20 +7,29 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>토리와 친구들 — 토리 이야기</title>
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+          document.documentElement.classList.add("is-standalone");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Poor+Story&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../stage.css?v=m225" />
+  <link rel="stylesheet" href="../stage.css?v=m226" />
   <link rel="stylesheet" href="../anims/tori/tori-anim.css?v=b91" />
-  <link rel="stylesheet" href="../anims/banguli/banguli-anim.css?v=b213" />
+  <link rel="stylesheet" href="../anims/banguli/banguli-anim.css?v=b214" />
   <link rel="stylesheet" href="../anims/yeppeuni/yeppeuni-anim.css?v=b91" />
-  <link rel="stylesheet" href="../anims/yoni/yoni-anim.css?v=b213" />
-  <link rel="stylesheet" href="./engine/book.css?v=b213" />
-  <link rel="stylesheet" href="./engine/anims.css?v=b213" />
+  <link rel="stylesheet" href="../anims/yoni/yoni-anim.css?v=b214" />
+  <link rel="stylesheet" href="./engine/book.css?v=b217" />
+  <link rel="stylesheet" href="./engine/anims.css?v=b217" />
 </head>
 <body>
   <main class="phone is-book" id="book"></main>
-  <script src="./engine/narration.js?v=b213"></script>
-  <script src="./engine/book.js?v=b213"></script>
+  <script src="./engine/narration.js?v=b217"></script>
+  <script src="./engine/book.js?v=b217"></script>
 </body>
 </html>

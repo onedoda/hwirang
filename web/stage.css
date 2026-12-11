@@ -4,6 +4,8 @@
 
 :root {
   --vh: 100vh;
+  --safe-top: 0px;
+  --safe-bot: 0px;
   --phone-max-w: 100vw;
   --phone-gutter: 0px;
   --stage-radius: 0px;
@@ -59,6 +61,36 @@ body {
   touch-action: none;
 }
 
+/*
+  세로 폰(9:16보다 김): 높이 기준으로 꽉 채움(cover).
+  아래 검은 레터박스 제거 — 좌우는 살짝 잘릴 수 있음.
+*/
+@media (max-width: 699px) and (max-aspect-ratio: 10 / 16) {
+  :root {
+    --phone-gutter: 0px;
+    --phone-w: max(100vw, calc(var(--vh) * 9 / 16));
+    --phone-h: max(var(--vh), calc(100vw * 16 / 9));
+  }
+
+  .phone {
+    max-width: none;
+    max-height: none;
+  }
+}
+
+/* 홈화면 바로가기(PWA) — 노치 safe-area(UI만). 스테이지 비율은 유지·cover로 화면 채움 */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+html.is-standalone {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
 /* 와이드·패드: 위=하늘 / 아래=잔디 — 메인 스테이지와 세로로 이어지게 */
 @media (min-aspect-ratio: 10 / 16), (min-width: 700px) {
   :root {
@@ -103,15 +135,22 @@ body {
 
 @media (min-width: 900px), (orientation: landscape) and (min-width: 740px) {
   :root {
-    --phone-max-w: 480px;
-    --phone-gutter: 24px;
+    --phone-max-w: 580px;
+    --phone-gutter: 12px;
     --stage-radius: 22px;
   }
 }
 
 @media (min-width: 1280px) {
   :root {
-    --phone-max-w: 520px;
-    --phone-gutter: 32px;
+    --phone-max-w: 660px;
+    --phone-gutter: 14px;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --phone-max-w: 720px;
+    --phone-gutter: 16px;
   }
 }

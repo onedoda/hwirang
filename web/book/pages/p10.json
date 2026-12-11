@@ -2,13 +2,21 @@
   "id": "p10",
   "kind": "scene",
   "title": "무대 춤",
-  "text": "예쁜이가 무대에서 쿵! 빙글! 샤방샤방! 신나게 춤을 췄어요.",
+  "text": "무대에 도착한 예쁜이가 무대에서 쿵! 빙글! 샤방샤방! 신나게 춤을 췄어요.",
   "blank": false,
   "prev": "p09",
   "next": "p11",
   "assetBase": "./assets/ep1/p10/",
   "layers": [
     { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
-    { "id": "yeppeuni", "pack": "yeppeuni", "role": "char", "z": 2, "pos": { "left": 28, "top": 42, "width": 48 }, "alt": "예쁜이" }
+    {
+      "id": "yeppeuni",
+      "pack": "yeppeuni",
+      "variant": "dance",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 28, "top": 40, "width": 46 },
+      "alt": "춤추는 예쁜이"
+    }
   ]
 }

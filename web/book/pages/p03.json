@@ -3,32 +3,57 @@
   "kind": "scene",
   "title": "발견",
   "text": "「어? …어어?」 토리가 사자를 발견했어요.",
+  "caption": { "align": "sky" },
   "blank": false,
   "prev": "p02",
   "next": "p04",
   "assetBase": "./assets/ep1/p03/",
   "layers": [
     {
-      "id": "bg",
-      "src": "bg.jpg",
-      "role": "bg",
-      "z": 0
-    },
-    {
       "id": "yeppeuni",
       "pack": "yeppeuni",
+      "variant": "dance",
       "role": "char",
-      "z": 2,
-      "pos": { "left": 28, "top": 40, "width": 44 },
-      "alt": "사자"
+      "z": 1,
+      "pos": { "left": 52, "top": 30, "width": 46 },
+      "alt": "춤추는 예쁜이"
     },
     {
-      "id": "tori",
+      "id": "toriBack",
       "pack": "tori",
+      "variant": "back",
       "role": "char",
       "z": 3,
-      "pos": { "left": 18, "top": 58, "width": 34 },
-      "alt": "토리"
+      "earsZ": 2,
+      "pos": { "left": -25, "top": 51, "width": 96 },
+      "alt": "사자를 발견하는 토리 뒷모습"
+    },
+    {
+      "id": "sweat1",
+      "src": "../../shared/prop_sweat_drop.png",
+      "role": "prop",
+      "z": 5,
+      "pos": { "left": 40, "top": 58, "width": 8 },
+      "anims": ["sweat-drip", "sweat-d1"],
+      "alt": "당황한 땀방울"
+    },
+    {
+      "id": "sweat2",
+      "src": "../../shared/prop_sweat_drop.png",
+      "role": "prop",
+      "z": 5,
+      "pos": { "left": 48, "top": 61, "width": 6 },
+      "anims": ["sweat-drip", "sweat-d2"],
+      "alt": "당황한 땀방울"
+    },
+    {
+      "id": "sweat3",
+      "src": "../../shared/prop_sweat_drop.png",
+      "role": "prop",
+      "z": 5,
+      "pos": { "left": 34, "top": 62, "width": 5 },
+      "anims": ["sweat-drip", "sweat-d3"],
+      "alt": "당황한 땀방울"
     }
   ]
 }

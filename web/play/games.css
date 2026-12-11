@@ -710,13 +710,420 @@ html:has(.acorn-tori) {
   border-radius: 50% 50% 40% 40%;
 }
 
+/* 요니의 꽃향기 9쪽(p21) — 세 색을 맞추면 몽글몽글 피어오름 */
+@keyframes pattern-scent-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(22%) scale(0.45);
+  }
+  22% {
+    opacity: 0.85;
+    transform: translateY(8%) scale(0.78);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-10%) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-42%) scale(1.18);
+  }
+}
+.pattern-scent {
+  position: absolute;
+  left: 22%;
+  width: 56%;
+  bottom: 11%;
+  height: 32%;
+  z-index: 15;
+  pointer-events: none;
+}
+.pattern-scent .scent-puff {
+  position: absolute;
+  height: auto;
+  opacity: 0;
+  transform-origin: 50% 85%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 200, 230, 0.35));
+}
+.pattern-scent.is-on .scent-puff {
+  animation: pattern-scent-rise 3.4s ease-out infinite;
+}
+.pattern-scent.is-on .d1 { left: 18%; top: 38%; width: 42%; animation-delay: 0s; }
+.pattern-scent.is-on .d2 { left: 46%; top: 10%; width: 38%; animation-delay: 0.85s; }
+.pattern-scent.is-on .d3 { left: 0%; top: 22%; width: 36%; animation-delay: 1.7s; }
+.pattern-scent.is-on .d4 { left: 54%; top: 46%; width: 34%; animation-delay: 2.55s; }
+
+/* 색칠하기 */
+html:has(.color-phone) {
+  --stage-ambient-top: #ffe8f2;
+  --stage-ambient-mid: #fff4d8;
+  --stage-ambient-bot: #e8f6ff;
+  --stage-ambient-glow: rgba(255, 220, 200, 0.4);
+}
+
+.color-phone {
+  background:
+    radial-gradient(ellipse 70% 40% at 20% 8%, rgba(255, 210, 230, 0.45), transparent 55%),
+    linear-gradient(180deg, #fff8f0 0%, #f5e8d8 100%);
+}
+
+.color-picker,
+.color-paint {
+  position: absolute;
+  inset: 0;
+}
+
+.color-stage {
+  position: absolute;
+  inset: 0;
+}
+.color-side {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+}
+
+.color-picker-hud,
+.color-paint-hud {
+  z-index: 8;
+}
+
+.color-page-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22%;
+  bottom: 4%;
+  z-index: 4;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 5% 6%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5% 4%;
+  align-content: start;
+}
+
+.color-page-card {
+  appearance: none;
+  border: none;
+  background: rgba(255, 252, 247, 0.95);
+  border-radius: 18px 22px 16px 20px / 20px 14px 22px 16px;
+  padding: 8% 8% 10%;
+  box-shadow: 0 0 0 3px #5a3a2c, 1px 2px 0 rgba(90, 58, 44, 0.08);
+  font-family: inherit;
+  color: #4a3428;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45em;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.color-page-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #fff;
+  pointer-events: none;
+}
+.color-page-card span {
+  font-size: clamp(15px, 3.8vw, 18px);
+  letter-spacing: 0.04em;
+}
+.color-page-card:active,
+.color-page-card.is-pressed {
+  transform: scale(0.96);
+  filter: brightness(0.97);
+}
+.color-page-card.is-blank img {
+  background: #fffcf7;
+  object-fit: contain;
+}
+
+.color-canvas-wrap {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 16%;
+  bottom: 23%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #fffcf7;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 3px rgba(90, 58, 44, 0.18);
+  overflow: hidden;
+}
+
+.color-fill,
+.color-ink {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 100%;
+  max-height: 100%;
+  touch-action: none;
+}
+.color-ink {
+  pointer-events: none;
+}
+
+.color-toolbar {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  z-index: 8;
+  padding: 1.5% 3.5% calc(2.5% + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  background: linear-gradient(180deg, transparent, rgba(255, 248, 240, 0.92) 18%);
+}
+
+.color-tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  font-size: clamp(14px, 4vw, 17px);
+}
+.color-modes,
+.color-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.color-mode-btn {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 2.9em;
+  height: 2.9em;
+  appearance: none;
+  border: none;
+  border-radius: 50%;
+  padding: 0.42em;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+  font-size: 1em;
+  color: #4a3428;
+  background: rgba(255, 252, 247, 0.96);
+  box-shadow: 0 0 0 2.5px #5a3a2c;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.color-mode-ico {
+  width: 1.9em;
+  height: 1.9em;
+  display: block;
+  overflow: visible;
+}
+.color-mode-btn.is-on {
+  background: #ffe1c2;
+  box-shadow: 0 0 0 3px #ff7a3a;
+}
+.color-mode-btn:active,
+.color-mode-btn.is-pressed {
+  transform: scale(0.96);
+}
+
+.color-phone:not(.is-color-spread) .color-paint.is-draw:has(.color-draw-row:not([hidden])) .color-canvas-wrap {
+  bottom: 29%;
+}
+.color-draw-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.color-draw-row[hidden] {
+  display: none;
+}
+.color-size-label {
+  flex: 0 0 auto;
+  font-size: clamp(14px, 3.4vw, 17px);
+  color: #5a3a2c;
+}
+.color-sizes {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.color-size-btn {
+  width: 2.15em;
+  height: 2.15em;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 252, 247, 0.96);
+  box-shadow: 0 0 0 2.5px #5a3a2c;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.color-size-btn i {
+  display: block;
+  border-radius: 50%;
+  background: #5a3a2c;
+}
+.color-size-btn[data-size="0"] i { width: 0.32em; height: 0.32em; }
+.color-size-btn[data-size="1"] i { width: 0.55em; height: 0.55em; }
+.color-size-btn[data-size="2"] i { width: 0.82em; height: 0.82em; }
+.color-size-btn[data-size="3"] i { width: 1.15em; height: 1.15em; }
+.color-size-btn.is-on {
+  box-shadow: 0 0 0 3px #ff7a3a;
+  background: #ffe1c2;
+}
+
+.color-palette {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45em;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.15em 0.1em;
+}
+
+.color-swatch {
+  flex: 0 0 auto;
+  width: 2.15em;
+  height: 2.15em;
+  border-radius: 50%;
+  border: 3px solid #5a3a2c;
+  background: var(--swatch, #fff);
+  box-shadow: 1px 2px 0 rgba(90, 58, 44, 0.12);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.color-swatch.is-erase {
+  background:
+    linear-gradient(135deg, transparent 46%, #5a3a2c 46% 54%, transparent 54%),
+    #fffcf7;
+}
+.color-swatch.is-on {
+  outline: 3px solid #ff7a3a;
+  outline-offset: 2px;
+  transform: scale(1.08);
+}
+
+.color-tool-btn {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  appearance: none;
+  border: none;
+  border-radius: 50%;
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0.32em;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+  font-size: 1em;
+  color: #4a3428;
+  background: rgba(255, 252, 247, 0.96);
+  box-shadow: 0 0 0 2.5px #5a3a2c;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.color-tool-ico {
+  width: 1.35em;
+  height: 1.35em;
+  display: block;
+}
+.color-tool-btn:active,
+.color-tool-btn.is-pressed {
+  transform: scale(0.96);
+}
+
+.color-paint .game-top .back-link {
+  background: none;
+  cursor: pointer;
+}
+
+/* 가로·PC — 세로 페이지와 같은 창을 오른쪽에 하나 더, 도구는 그 창으로 */
+.color-phone.is-color-spread {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.color-phone.is-color-spread .color-paint {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18px;
+}
+.color-phone.is-color-spread .color-stage,
+.color-phone.is-color-spread .color-side {
+  position: relative;
+  inset: auto;
+  height: 100%;
+  min-width: 0;
+  border-radius: var(--stage-radius, 22px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 40% at 20% 8%, rgba(255, 210, 230, 0.45), transparent 55%),
+    linear-gradient(180deg, #fff8f0 0%, #f5e8d8 100%);
+  box-shadow:
+    0 14px 40px rgba(20, 40, 30, 0.22),
+    0 0 0 1px rgba(255, 255, 245, 0.28);
+}
+.color-phone.is-color-spread .color-canvas-wrap,
+.color-phone.is-color-spread .color-paint.is-draw .color-canvas-wrap {
+  bottom: 3.5%;
+}
+.color-phone.is-color-spread .color-side {
+  display: flex;
+  align-items: center;
+  container-type: inline-size;
+}
+.color-phone.is-color-spread .color-tool-row {
+  font-size: clamp(11px, 5.6cqw, 17px);
+  gap: 0.4em;
+}
+.color-phone.is-color-spread .color-mode-btn,
+.color-phone.is-color-spread .color-tool-btn {
+  font-size: 1em;
+}
+.color-phone.is-color-spread .color-palette {
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow: visible;
+}
+.color-phone.is-color-spread .color-swatch {
+  width: 1.65em;
+  height: 1.65em;
+  font-size: clamp(15px, 8.2cqw, 22px);
+}
+.color-phone.is-color-spread .color-size-label {
+  font-size: clamp(13px, 6.5cqw, 17px);
+}
+.color-phone.is-color-spread .color-toolbar {
+  width: 100%;
+  background: none;
+  padding: 8% 7%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flower.is-scent .scent-wisp,
   .scent-wisp i,
   .scent-banguli.is-happy,
   .acorn-tori.is-cheer,
   .acorn-tori.is-sad,
-  .pattern-yoni.is-wiggle {
+  .pattern-yoni.is-wiggle,
+  .pattern-scent.is-on .scent-puff {
     animation: none !important;
+  }
+  .pattern-scent.is-on .scent-puff {
+    opacity: 0.85;
+    transform: none;
   }
 }

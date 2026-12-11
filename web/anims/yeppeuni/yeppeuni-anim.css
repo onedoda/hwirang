@@ -1,16 +1,18 @@
 /**
  * 예쁜이 레이어 애니 자산
- * 마크업: .yeppeuni > .yeppeuni-face
- * 이미지: assets/layer_yeppeuni.png
+ * 기본: .yeppeuni > .yeppeuni-face  (layer_yeppeuni.png)
+ * 춤:   .yeppeuni.is-dance > .yeppeuni-face + .yeppeuni-sparkle
+ *       (layer_yeppeuni_dance.png · layer_yeppeuni_sparkle.png)
  */
 .yeppeuni {
+  position: relative;
   transform-origin: 50% 85%;
   animation: yeppeuni-breathe 3.2s ease-in-out infinite;
 }
 
 .yeppeuni-face {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 100%;
   height: auto;
   display: block;
@@ -18,7 +20,36 @@
   user-select: none;
 }
 
+/* 샤방은 몸 뒤 — 얼굴·몸 위에 덮이지 않게 */
+.yeppeuni-sparkle {
+  position: absolute;
+  z-index: 1;
+  left: -18%;
+  top: -22%;
+  width: 136%;
+  height: auto;
+  display: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* 폴짝·샤방샤방 춤 루프 */
+.yeppeuni.is-dance {
+  transform-origin: 50% 92%;
+  animation: yeppeuni-dance-hop 1.15s ease-in-out infinite;
+}
+
+.yeppeuni.is-dance .yeppeuni-sparkle {
+  display: block;
+  animation: yeppeuni-sparkle-twinkle 1.15s ease-in-out infinite;
+}
+
 .yeppeuni.dragging {
+  animation: none !important;
+}
+
+.yeppeuni.dragging .yeppeuni-sparkle {
   animation: none !important;
 }
 
@@ -28,8 +59,46 @@
   70% { transform: translateY(-0.6%) scale(1.01) rotate(1deg); }
 }
 
+@keyframes yeppeuni-dance-hop {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg) scale(1, 1);
+  }
+  22% {
+    transform: translateY(-9%) rotate(3deg) scale(0.96, 1.05);
+  }
+  40% {
+    transform: translateY(-2%) rotate(-1deg) scale(1.03, 0.97);
+  }
+  58% {
+    transform: translateY(-11%) rotate(4deg) scale(0.95, 1.06);
+  }
+  78% {
+    transform: translateY(-1%) rotate(-3deg) scale(1.02, 0.98);
+  }
+}
+
+@keyframes yeppeuni-sparkle-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92) rotate(-4deg);
+    filter: brightness(1);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.06) rotate(3deg);
+    filter: brightness(1.25);
+  }
+  70% {
+    opacity: 0.7;
+    transform: scale(1.02) rotate(-2deg);
+    filter: brightness(1.1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .yeppeuni {
+  .yeppeuni,
+  .yeppeuni.is-dance,
+  .yeppeuni.is-dance .yeppeuni-sparkle {
     animation: none !important;
   }
 }

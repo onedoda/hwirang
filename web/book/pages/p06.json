@@ -3,32 +3,12 @@
   "kind": "scene",
   "title": "문 열기",
   "text": "비밀번호를 삐! 삐! 삐! 박물관 문이 스르륵 열렸어요.",
+  "caption": { "align": "sky" },
   "blank": false,
   "prev": "p05",
   "next": "p07",
   "assetBase": "./assets/ep1/p06/",
   "layers": [
-    {
-      "id": "bg",
-      "src": "bg.jpg",
-      "role": "bg",
-      "z": 0
-    },
-    {
-      "id": "tori",
-      "pack": "tori",
-      "role": "char",
-      "z": 3,
-      "pos": { "left": 14, "top": 54, "width": 34 },
-      "alt": "토리"
-    },
-    {
-      "id": "yeppeuni",
-      "pack": "yeppeuni",
-      "role": "char",
-      "z": 2,
-      "pos": { "left": 46, "top": 44, "width": 42 },
-      "alt": "예쁜이"
-    }
+    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 }
   ]
 }

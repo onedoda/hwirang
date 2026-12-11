@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "maxBufW": 800,
+  "pages": [
+    {
+      "id": "blank",
+      "title": "빈 페이지",
+      "blank": true,
+      "sketch": "./coloring/sketch_blank.png",
+      "thumb": "./coloring/sketch_blank_thumb.jpg"
+    },
+    {
+      "id": "tori",
+      "title": "토리",
+      "sketch": "./coloring/sketch_tori.png",
+      "thumb": "./coloring/sketch_tori_thumb.jpg"
+    },
+    {
+      "id": "yeppeuni",
+      "title": "예쁜이",
+      "sketch": "./coloring/sketch_yeppeuni.png",
+      "thumb": "./coloring/sketch_yeppeuni_thumb.jpg"
+    },
+    {
+      "id": "banguli",
+      "title": "방울이",
+      "sketch": "./coloring/sketch_banguli.png",
+      "thumb": "./coloring/sketch_banguli_thumb.jpg"
+    },
+    {
+      "id": "yoni",
+      "title": "요니",
+      "sketch": "./coloring/sketch_yoni.png",
+      "thumb": "./coloring/sketch_yoni_thumb.jpg"
+    },
+    {
+      "id": "mudaero",
+      "title": "무대로",
+      "sketch": "./coloring/sketch_mudaero.png",
+      "thumb": "./coloring/sketch_mudaero_thumb.jpg"
+    },
+    {
+      "id": "stage",
+      "title": "무대",
+      "sketch": "./coloring/sketch_stage.png",
+      "thumb": "./coloring/sketch_stage_thumb.jpg"
+    },
+    {
+      "id": "museum",
+      "title": "박물관",
+      "sketch": "./coloring/sketch_museum.png",
+      "thumb": "./coloring/sketch_museum_thumb.jpg"
+    },
+    {
+      "id": "yoni-flower",
+      "title": "요니와 꽃",
+      "sketch": "./coloring/sketch_yoni-flower.png",
+      "thumb": "./coloring/sketch_yoni-flower_thumb.jpg"
+    },
+    {
+      "id": "we-friends",
+      "title": "우리는 친구",
+      "sketch": "./coloring/sketch_we-friends.png",
+      "thumb": "./coloring/sketch_we-friends_thumb.jpg"
+    }
+  ]
+}

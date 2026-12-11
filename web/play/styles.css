@@ -227,6 +227,14 @@ html, body {
 .hub-card.tori .name { color: #a0522d; }
 .hub-card.yoni { --stroke: #6b9bff; }
 .hub-card.yoni .name { color: #5c6bc0; }
+.hub-card.color { --stroke: #e24a8c; }
+.hub-card.color .name { color: #c2185b; }
+.hub-card .thumb-brush {
+  padding: 8px;
+  box-sizing: border-box;
+  object-fit: contain;
+  background: rgba(255, 240, 246, 0.95);
+}
 @media (prefers-reduced-motion: reduce) {
   .hub-card,
   .back-link { transition: none; }

@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" />
   <link rel="stylesheet" href="../stage.css?v=m225" />
-  <link rel="stylesheet" href="./styles.css?v=s3" />
+  <link rel="stylesheet" href="../anims/yeppeuni/yeppeuni-anim.css?v=s7" />
+  <link rel="stylesheet" href="./styles.css?v=s7" />
 </head>
 <body>
   <main class="phone hub-body" id="story">
@@ -23,19 +24,37 @@
       <p class="hub-sub">어떤 이야기가 궁금해?</p>
       <nav class="hub-grid" aria-label="이야기 편 선택">
         <a class="hub-card ep1" href="../book/?p=p01">
-          <img class="thumb" src="../assets/layer_tori_full_ears.png?v=m226" alt="" decoding="async" />
+          <div class="thumb thumb-anim" aria-hidden="true">
+            <div class="yeppeuni is-dance">
+              <img class="yeppeuni-sparkle" src="../anims/yeppeuni/assets/layer_yeppeuni_sparkle.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="yeppeuni-face" src="../anims/yeppeuni/assets/layer_yeppeuni_dance.png?v=s7" alt="" decoding="async" draggable="false" />
+            </div>
+          </div>
           <div class="meta">
             <div class="name">토리와 예쁜 사자</div>
-            <p class="blurb">박물관에서 만난 춤추는 사자 예쁜이</p>
+            <p class="blurb">춤추는 사자 예쁜이</p>
           </div>
         </a>
-        <div class="hub-card ep2 is-soon" aria-disabled="true">
-          <div class="thumb is-empty" aria-hidden="true"></div>
-          <div class="meta">
-            <div class="name">준비 중</div>
-            <p class="blurb">곧 만나요</p>
+        <a class="hub-card ep2" href="../book/?p=p13">
+          <div class="thumb thumb-anim" aria-hidden="true">
+            <div class="thumb-yoni-bloom">
+              <img class="thumb-yoni-eat" src="../book/assets/shared/layer_yoni_eat.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:67.6%;top:2.4%;width:12.4%" src="../book/assets/shared/prop_yoni_pattern_01.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:54.2%;top:11.9%;width:14.4%" src="../book/assets/shared/prop_yoni_pattern_03.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:52.5%;top:59.9%;width:13.9%" src="../book/assets/shared/prop_yoni_pattern_04.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:46.7%;top:36.4%;width:14.3%" src="../book/assets/shared/prop_yoni_pattern_05.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:37.1%;top:61.5%;width:14.7%" src="../book/assets/shared/prop_yoni_pattern_06.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:33.5%;top:32.2%;width:14.6%" src="../book/assets/shared/prop_yoni_pattern_07.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:24%;top:49.8%;width:14.3%" src="../book/assets/shared/prop_yoni_pattern_08.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:18.3%;top:29.8%;width:14.6%" src="../book/assets/shared/prop_yoni_pattern_09.png?v=s7" alt="" decoding="async" draggable="false" />
+              <img class="thumb-pat" style="left:15%;top:67.6%;width:14.2%" src="../book/assets/shared/prop_yoni_pattern_10.png?v=s7" alt="" decoding="async" draggable="false" />
+            </div>
           </div>
-        </div>
+          <div class="meta">
+            <div class="name">요니의 꽃향기</div>
+            <p class="blurb">꽃향기를 나눠 준 요니</p>
+          </div>
+        </a>
         <div class="hub-card ep3 is-soon" aria-disabled="true">
           <div class="thumb is-empty" aria-hidden="true"></div>
           <div class="meta">

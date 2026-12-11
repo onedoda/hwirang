@@ -1,0 +1,77 @@
+{
+  "id": "p19",
+  "kind": "scene",
+  "title": "꽃향기를 줄게",
+  "text": "「걱정마, 내 꽃향기를 너에게 줄게!」 요니가 빙긋 말했어요.",
+  "caption": { "align": "sky" },
+  "blank": false,
+  "prev": "p18",
+  "next": "p20",
+  "assetBase": "./assets/ep2/p19/",
+  "layers": [
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
+    {
+      "id": "flower1",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 72,
+        "top": 72,
+        "width": 12
+      },
+      "anims": [
+        "wiggle"
+      ],
+      "alt": "분홍 꽃"
+    },
+    {
+      "id": "flower2",
+      "src": "../shared/prop_flower_blue.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 8,
+        "top": 74,
+        "width": 11
+      },
+      "anims": [
+        "wiggle-slow"
+      ],
+      "alt": "파란 꽃"
+    },
+    {
+      "id": "yoni",
+      "src": "../shared/layer_yoni_smile.png",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": 6,
+        "top": 58,
+        "width": 40
+      },
+      "anims": [
+        "breathe"
+      ],
+      "alt": "웃는 요니"
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "variant": "cry",
+      "role": "char",
+      "z": 2,
+      "pos": {
+        "left": 52,
+        "top": 48,
+        "width": 36
+      },
+      "alt": "토리"
+    }
+  ]
+}

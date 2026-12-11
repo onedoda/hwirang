@@ -1,0 +1,63 @@
+{
+  "id": "p18",
+  "kind": "scene",
+  "title": "사연",
+  "text": "「은행을 밟아서… 냄새가 고약해.」",
+  "blank": false,
+  "prev": "p17",
+  "next": "p19",
+  "assetBase": "./assets/ep2/p18/",
+  "layers": [
+    {
+      "id": "leafPile",
+      "src": "../shared/prop_ginkgo_leaf_pile.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 10,
+        "top": 42,
+        "width": 80
+      },
+      "alt": "은행잎 더미"
+    },
+    {
+      "id": "fruits",
+      "src": "../shared/prop_ginkgo_fruit_pile.png",
+      "role": "prop",
+      "z": 2,
+      "pos": {
+        "left": 26,
+        "top": 48,
+        "width": 52
+      },
+      "alt": "은행 열매 더미"
+    },
+    {
+      "id": "squish",
+      "src": "../shared/prop_ginkgo_squish.png",
+      "role": "prop",
+      "z": 3,
+      "pos": {
+        "left": 34,
+        "top": 52,
+        "width": 40
+      },
+      "alt": "밟힌 은행"
+    },
+    {
+      "id": "stinkFeet",
+      "src": "../shared/prop_stink_wiggle.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 36,
+        "top": 28,
+        "width": 32
+      },
+      "anims": [
+        "stink-spread"
+      ],
+      "alt": "은행에서 퍼지는 냄새"
+    }
+  ]
+}

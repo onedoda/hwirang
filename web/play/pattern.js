@@ -18,6 +18,7 @@
   const spotsEl = document.getElementById("spots");
   const dropzone = document.getElementById("dropzone");
   const yoni = document.getElementById("yoni");
+  const scentEl = document.getElementById("scent");
   const overlay = document.getElementById("overlay");
   const againBtn = document.getElementById("againBtn");
   const flowerBtns = [...document.querySelectorAll(".drag-flower")];
@@ -26,6 +27,7 @@
   let placed = [];
   let locked = false;
   let wins = 0;
+  let scentTimer = 0;
 
   function sfx(name) {
     if (!window.PlaySfx) return;
@@ -74,9 +76,27 @@
     statusEl.textContent = "꽃을 요니에게 끌어다 붙여!";
   }
 
+  function clearScent() {
+    window.clearTimeout(scentTimer);
+    if (scentEl) scentEl.classList.remove("is-on");
+  }
+
+  /* p21 꽃향기 — 세 색을 다 맞출 때마다 한 차례 피어오름 */
+  function playScent() {
+    if (!scentEl) return;
+    scentEl.classList.remove("is-on");
+    void scentEl.offsetWidth;
+    scentEl.classList.add("is-on");
+    window.clearTimeout(scentTimer);
+    scentTimer = window.setTimeout(() => {
+      scentEl.classList.remove("is-on");
+    }, 6400);
+  }
+
   function startGame() {
     wins = 0;
     setDots();
+    clearScent();
     overlay.hidden = true;
     startRound();
   }
@@ -114,6 +134,7 @@
       wins += 1;
       setDots();
       yoni.classList.add("is-wiggle", "is-wink");
+      playScent();
       sfx("ok");
       statusEl.textContent = "예쁘다 예뻐!";
       if (wins >= ROUND_GOAL) {

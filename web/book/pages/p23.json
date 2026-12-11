@@ -1,0 +1,65 @@
+{
+  "id": "p23",
+  "kind": "scene",
+  "title": "고마워",
+  "text": "「요니야, 고마워!」「괜찮아. 우린 친구잖아.」",
+  "caption": { "align": "sky" },
+  "blank": false,
+  "prev": "p22",
+  "next": "p24",
+  "assetBase": "./assets/ep2/p23/",
+  "layers": [
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
+    {
+      "id": "hearts",
+      "src": "../shared/prop_hearts.png",
+      "role": "prop",
+      "z": 2,
+      "pos": {
+        "left": 20,
+        "top": 38,
+        "width": 30
+      },
+      "anims": [
+        "sparkle"
+      ],
+      "alt": "하트"
+    },
+    {
+      "id": "yoni",
+      "src": "../shared/layer_yoni_smile.png",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": 8,
+        "top": 64,
+        "width": 34
+      },
+      "anims": [
+        "breathe"
+      ],
+      "alt": "웃는 요니"
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "variant": "happy",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": 52,
+        "top": 48,
+        "width": 38
+      },
+      "alt": "고마워하는 토리",
+      "anims": [
+        "breathe"
+      ]
+    }
+  ]
+}

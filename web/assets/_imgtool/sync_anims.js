@@ -16,10 +16,14 @@ const PACKS = [
   { from: "동화/애니/방울이", to: "web/anims/banguli" },
   { from: "동화/애니/토리", to: "web/anims/tori" },
   { from: "동화/애니/예쁜이", to: "web/anims/yeppeuni" },
+  { from: "동화/애니/예쁜이표정", to: "web/anims/yeppeuni-expr" },
   { from: "동화/애니/요니", to: "web/anims/yoni" },
   { from: "동화/애니/햇님달님", to: "web/anims/sun-moon" },
   { from: "동화/애니/구름", to: "web/anims/clouds" },
   { from: "동화/애니/은행잎", to: "web/anims/ginkgo" },
+  { from: "동화/애니/소품", to: "web/anims/props" },
+  { from: "동화/애니/토리표정", to: "web/anims/tori-expr" },
+  { from: "동화/애니/요니표정", to: "web/anims/yoni-expr" },
 ];
 
 const SKIP_NAMES = new Set([

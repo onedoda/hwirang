@@ -1,0 +1,122 @@
+{
+  "id": "p22",
+  "kind": "scene",
+  "title": "향기를 나눠요",
+  "text": "요니가 꽃향기를 토리에게 나눠 주었어요. 토리 발에서 향기로운 냄새가 솔솔!",
+  "caption": { "align": "sky" },
+  "tone": "pastel-bloom",
+  "blank": false,
+  "prev": "p21",
+  "next": "p23",
+  "assetBase": "./assets/ep2/p22/",
+  "layers": [
+    {
+      "id": "yoni",
+      "src": "../shared/layer_yoni_smile.png",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": -40,
+        "top": 70,
+        "width": 82
+      },
+      "anims": [
+        "wiggle-slow"
+      ],
+      "alt": "요니"
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "variant": "happy",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": 54,
+        "top": 34,
+        "width": 92
+      },
+      "alt": "토리"
+    },
+    {
+      "id": "fly1",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 28,
+        "top": 72,
+        "width": 11
+      },
+      "anims": [
+        "flower-fly",
+        "fly-d1"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "fly2",
+      "src": "../shared/prop_flower_blue.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 24,
+        "top": 78,
+        "width": 10
+      },
+      "anims": [
+        "flower-fly-arc",
+        "fly-d2"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "fly3",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 30,
+        "top": 82,
+        "width": 9
+      },
+      "anims": [
+        "flower-fly",
+        "fly-d3"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "fly4",
+      "src": "../shared/prop_flower_blue.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 26,
+        "top": 68,
+        "width": 10
+      },
+      "anims": [
+        "flower-fly-arc",
+        "fly-d4"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "fly5",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 22,
+        "top": 75,
+        "width": 8
+      },
+      "anims": [
+        "flower-fly",
+        "fly-d5"
+      ],
+      "alt": ""
+    }
+  ]
+}

@@ -2,14 +2,44 @@
   "id": "p08",
   "kind": "scene",
   "title": "무대로",
-  "text": "「그래도 춤이 좋아! 어디로 가?」「무대로!」",
+  "text": "「그래도 난 춤이 좋아! 이제 어디로 가지?」「그럼 무대로 가자!」 토리가 말했어요.",
+  "caption": { "align": "sky" },
   "blank": false,
   "prev": "p07",
   "next": "p09",
   "assetBase": "./assets/ep1/p08/",
   "layers": [
-    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
-    { "id": "tori", "pack": "tori", "role": "char", "z": 2, "pos": { "left": 12, "top": 54, "width": 36 }, "alt": "토리" },
-    { "id": "yeppeuni", "pack": "yeppeuni", "role": "char", "z": 2, "pos": { "left": 48, "top": 46, "width": 42 }, "alt": "예쁜이" }
+    {
+      "id": "resolveBurst",
+      "effect": "spike-burst",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 0,
+        "top": 24,
+        "width": 100,
+        "height": 58
+      },
+      "colors": ["#ff6b9d", "#5ec4ff", "#6fe3b0", "#fff0c2"],
+      "alt": "결심의 뾰족 폭발"
+    },
+    {
+      "id": "yeppeuni",
+      "pack": "yeppeuni",
+      "variant": "determined",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 18, "top": 46, "width": 40 },
+      "alt": "예쁜이"
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "variant": "point_out",
+      "role": "char",
+      "z": 3,
+      "pos": { "left": 52, "top": 52, "width": 34 },
+      "alt": "토리"
+    }
   ]
 }

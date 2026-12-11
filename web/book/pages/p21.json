@@ -1,0 +1,93 @@
+{
+  "id": "p21",
+  "kind": "scene",
+  "title": "꽃향기",
+  "text": "그리고— 향기가 살랑살랑! 꽃향기가 폴폴 피어올랐어요.",
+  "caption": {
+    "align": "sky"
+  },
+  "tone": "pastel-fresh",
+  "blank": false,
+  "prev": "p20",
+  "next": "p22",
+  "assetBase": "./assets/ep2/p21/",
+  "layers": [
+    {
+      "id": "yoni",
+      "pack": "yoni",
+      "variant": "wink",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": 14,
+        "top": 50,
+        "width": 72
+      },
+      "alt": "윙크하는 요니"
+    },
+    {
+      "id": "scent1",
+      "src": "../shared/prop_scent_puff.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 28,
+        "top": 30,
+        "width": 34
+      },
+      "anims": [
+        "scent-rise",
+        "scent-d1"
+      ],
+      "alt": "꽃향기"
+    },
+    {
+      "id": "scent2",
+      "src": "../shared/prop_scent_puff.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 46,
+        "top": 22,
+        "width": 30
+      },
+      "anims": [
+        "scent-rise",
+        "scent-d2"
+      ],
+      "alt": "꽃향기"
+    },
+    {
+      "id": "scent3",
+      "src": "../shared/prop_scent_puff.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 18,
+        "top": 26,
+        "width": 28
+      },
+      "anims": [
+        "scent-rise",
+        "scent-d3"
+      ],
+      "alt": "꽃향기"
+    },
+    {
+      "id": "scent4",
+      "src": "../shared/prop_scent_puff.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 52,
+        "top": 34,
+        "width": 26
+      },
+      "anims": [
+        "scent-rise",
+        "scent-d4"
+      ],
+      "alt": "꽃향기"
+    }
+  ]
+}

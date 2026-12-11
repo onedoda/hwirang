@@ -1,0 +1,98 @@
+{
+  "id": "p17",
+  "kind": "scene",
+  "title": "요니 등장",
+  "text": "그때, 요니가 꿈틀꿈틀 지나가다 토리를 봤어요. 「토리야, 왜 울고 있어?」",
+  "caption": { "align": "sky" },
+  "blank": false,
+  "prev": "p16",
+  "next": "p18",
+  "assetBase": "./assets/ep2/p17/",
+  "layers": [
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
+    {
+      "id": "yoni",
+      "src": "../shared/layer_yoni_worry.png",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": 4,
+        "top": 64,
+        "width": 34
+      },
+      "anims": [
+        "wiggle"
+      ],
+      "alt": "걱정하는 요니"
+    },
+    {
+      "id": "leafPile",
+      "src": "../shared/prop_ginkgo_leaf_pile.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 52,
+        "top": 76,
+        "width": 28
+      },
+      "alt": "은행잎 더미"
+    },
+    {
+      "id": "fruits",
+      "src": "../shared/prop_ginkgo_fruit_pile.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 58,
+        "top": 78,
+        "width": 16
+      },
+      "alt": "은행 열매"
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "variant": "cry",
+      "role": "char",
+      "z": 2,
+      "pos": {
+        "left": 52,
+        "top": 48,
+        "width": 34
+      },
+      "alt": "우는 토리",
+      "anims": [
+        "shake-cry"
+      ]
+    },
+    {
+      "id": "tearL",
+      "src": "../shared/prop_tear_dot.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 61.5,
+        "top": 57,
+        "width": 2
+      },
+      "alt": "눈물"
+    },
+    {
+      "id": "tearR",
+      "src": "../shared/prop_tear_dot.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 73.5,
+        "top": 56.8,
+        "width": 2
+      },
+      "alt": "눈물"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>토리와 친구들 — 타이틀 애니 자산</title>
+  <link rel="stylesheet" href="./tori-title-anim.css" />
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #111;
+      display: grid;
+      place-items: center;
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+    }
+    .preview {
+      width: min(92vw, 520px);
+      padding: 24px 16px 32px;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 20%, #d7eef8, #b7d9ec 60%, #9ec9e0);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    }
+    .preview h1 {
+      margin: 0 0 12px;
+      color: #3a2a1a;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      opacity: .75;
+      text-align: center;
+    }
+    #titleMount { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="preview">
+    <h1>타이틀 애니 자산 미리보기</h1>
+    <div id="titleMount"></div>
+  </div>
+  <script src="./tori-title-anim.js"></script>
+  <script>
+    ToriTitleAnim.mount("#titleMount", { assetBase: "./assets/" });
+  </script>
+</body>
+</html>

@@ -10,6 +10,9 @@
 | `sun-moon/` | `sun-moon.css` + `sun-moon.js` (`ToriSunMoonAnim`) |
 | `clouds/` | `cloud-drift.css` |
 | `ginkgo/` | `ginkgo-anim.css` + `ginkgo.js` (`ToriGinkgoAnim`) |
+| `props/` | 공통 소품 PNG (은행·꽃·향기·눈물 등) |
+| `tori-expr/` | 토리 표정 전신 (cry/surprise/happy) |
+| `yoni-expr/` | 요니 표정 전신 (worry/smile/eat) |
 | (`../title/`) | `tori-title-anim.css/js` (`ToriTitleAnim`) |
 
 ## 동기화

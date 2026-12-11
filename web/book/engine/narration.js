@@ -246,9 +246,7 @@
         rateBtn.setAttribute("aria-label", `재생 속도 ${prefs.rate}배`);
       }
       if (hint) {
-        if (!src) hint.textContent = "나레이션 준비 중";
-        else if (missing) hint.textContent = "오디오 파일 없음";
-        else hint.textContent = "";
+        hint.textContent = available ? "" : "나레이션 준비 중";
       }
     }
 
@@ -274,11 +272,7 @@
           e.preventDefault();
           e.stopPropagation();
           unlock();
-          const ok = toggleEnabled();
-          if (!ok && src) {
-            const hint = root.querySelector(".book-audio-hint");
-            if (hint) hint.textContent = "오디오 파일 없음";
-          }
+          toggleEnabled();
         });
       }
       if (rateBtn) {

@@ -1,0 +1,328 @@
+{
+  "id": "p20",
+  "kind": "scene",
+  "title": "꽃을 먹어요",
+  "text": "요니는 꽃향기를 따라 갔어요. 요니가 꽃을 냠냠! 먹을 때마다, 몸에 꽃무늬가 방울방울 피어났어요.",
+  "caption": {
+    "align": "sky"
+  },
+  "tone": "pastel-bloom",
+  "blank": false,
+  "prev": "p19",
+  "next": "p21",
+  "assetBase": "./assets/ep2/p20/",
+  "layers": [
+    {
+      "id": "flower1",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 4,
+        "top": 72,
+        "width": 15
+      },
+      "anims": [
+        "wiggle"
+      ],
+      "alt": "분홍 꽃"
+    },
+    {
+      "id": "flower2",
+      "src": "../shared/prop_flower_blue.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 18,
+        "top": 78,
+        "width": 14
+      },
+      "anims": [
+        "wiggle-slow"
+      ],
+      "alt": "파란 꽃"
+    },
+    {
+      "id": "flower3",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 32,
+        "top": 74,
+        "width": 13
+      },
+      "alt": "분홍 꽃"
+    },
+    {
+      "id": "flower4",
+      "src": "../shared/prop_flower_blue.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 46,
+        "top": 80,
+        "width": 15
+      },
+      "anims": [
+        "wiggle"
+      ],
+      "alt": "파란 꽃"
+    },
+    {
+      "id": "flower5",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 60,
+        "top": 73,
+        "width": 14
+      },
+      "anims": [
+        "wiggle-slow"
+      ],
+      "alt": "분홍 꽃"
+    },
+    {
+      "id": "flower6",
+      "src": "../shared/prop_flower_blue.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 74,
+        "top": 76,
+        "width": 15
+      },
+      "alt": "파란 꽃"
+    },
+    {
+      "id": "flower7",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 10,
+        "top": 84,
+        "width": 12
+      },
+      "alt": "분홍 꽃"
+    },
+    {
+      "id": "flower8",
+      "src": "../shared/prop_flower_blue.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 28,
+        "top": 86,
+        "width": 11
+      },
+      "anims": [
+        "wiggle-slow"
+      ],
+      "alt": "파란 꽃"
+    },
+    {
+      "id": "flower9",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 52,
+        "top": 85,
+        "width": 12
+      },
+      "anims": [
+        "wiggle"
+      ],
+      "alt": "분홍 꽃"
+    },
+    {
+      "id": "flower10",
+      "src": "../shared/prop_flower_blue.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 68,
+        "top": 84,
+        "width": 13
+      },
+      "alt": "파란 꽃"
+    },
+    {
+      "id": "flower11",
+      "src": "../shared/prop_flower_pink.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 82,
+        "top": 82,
+        "width": 12
+      },
+      "anims": [
+        "wiggle-slow"
+      ],
+      "alt": "분홍 꽃"
+    },
+    {
+      "id": "yoni",
+      "src": "../shared/layer_yoni_eat.png",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": 8,
+        "top": 43,
+        "width": 72
+      },
+      "anims": [
+        "breathe"
+      ],
+      "alt": "꽃 먹는 요니"
+    },
+    {
+      "id": "pattern1",
+      "src": "../shared/prop_yoni_pattern_01.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 56.7,
+        "top": 43.7,
+        "width": 8.9
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d1"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "pattern3",
+      "src": "../shared/prop_yoni_pattern_03.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 47,
+        "top": 46.4,
+        "width": 10.4
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d2"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "pattern4",
+      "src": "../shared/prop_yoni_pattern_04.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 45.8,
+        "top": 60,
+        "width": 10
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d3"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "pattern5",
+      "src": "../shared/prop_yoni_pattern_05.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 41.6,
+        "top": 53.4,
+        "width": 10.3
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d4"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "pattern6",
+      "src": "../shared/prop_yoni_pattern_06.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 34.7,
+        "top": 60.5,
+        "width": 10.6
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d5"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "pattern7",
+      "src": "../shared/prop_yoni_pattern_07.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 32.1,
+        "top": 52.2,
+        "width": 10.5
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d6"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "pattern8",
+      "src": "../shared/prop_yoni_pattern_08.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 25.3,
+        "top": 57.2,
+        "width": 10.3
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d7"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "pattern9",
+      "src": "../shared/prop_yoni_pattern_09.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 21.2,
+        "top": 51.5,
+        "width": 10.5
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d8"
+      ],
+      "alt": ""
+    },
+    {
+      "id": "pattern10",
+      "src": "../shared/prop_yoni_pattern_10.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 18.8,
+        "top": 62.2,
+        "width": 10.2
+      },
+      "anims": [
+        "bloom-in",
+        "bloom-d9"
+      ],
+      "alt": ""
+    }
+  ]
+}

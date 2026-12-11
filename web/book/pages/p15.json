@@ -1,0 +1,98 @@
+{
+  "id": "p15",
+  "kind": "scene",
+  "title": "은행 밟음",
+  "text": "그런데— 푹! 아이쿠! 그만 은행을 밟고 말았어요.",
+  "caption": { "align": "sky" },
+  "blank": false,
+  "prev": "p14",
+  "next": "p16",
+  "assetBase": "./assets/ep2/p15/",
+  "layers": [
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
+    {
+      "id": "leafPile",
+      "src": "../shared/prop_ginkgo_leaf_pile.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 22,
+        "top": 70,
+        "width": 48
+      },
+      "alt": "은행잎 더미"
+    },
+    {
+      "id": "fruits",
+      "src": "../shared/prop_ginkgo_fruit_pile.png",
+      "role": "prop",
+      "z": 2,
+      "pos": {
+        "left": 32,
+        "top": 72,
+        "width": 28
+      },
+      "alt": "은행 열매 더미"
+    },
+    {
+      "id": "squish",
+      "src": "../shared/prop_ginkgo_squish.png",
+      "role": "prop",
+      "z": 3,
+      "pos": {
+        "left": 38,
+        "top": 76,
+        "width": 18
+      },
+      "alt": "밟힌 은행 열매"
+    },
+    {
+      "id": "impact",
+      "src": "../shared/prop_impact.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 36,
+        "top": 70,
+        "width": 24
+      },
+      "anims": [
+        "pop"
+      ],
+      "alt": "푹!"
+    },
+    {
+      "id": "stinkFeet",
+      "src": "../shared/prop_stink_wiggle.png",
+      "role": "prop",
+      "z": 6,
+      "pos": {
+        "left": 32,
+        "top": 66,
+        "width": 22
+      },
+      "anims": [
+        "stink-spread"
+      ],
+      "alt": "오른발에서 퍼지는 냄새"
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "variant": "surprise",
+      "role": "char",
+      "z": 5,
+      "pos": {
+        "left": 30,
+        "top": 48,
+        "width": 40
+      },
+      "alt": "놀란 토리"
+    }
+  ]
+}

@@ -7,6 +7,6 @@
 - `engine/book.css`
 - linked anim CSS used by the book shell
 
-must stay **identical** (currently `b39`).
+must stay **identical** (currently `b213`).
 
 When changing book/narration/css behavior or JSON schema that browsers may cache via query on fetches inside `book.js`, bump that single token everywhere above.

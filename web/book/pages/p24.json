@@ -1,0 +1,123 @@
+{
+  "id": "p24",
+  "kind": "scene",
+  "title": "결말",
+  "text": "그날부터 토리 발은 솔솔 향기롭고, 요니 몸엔 꽃무늬가 방울방울. 우린 친구니까!",
+  "caption": { "align": "sky" },
+  "blank": false,
+  "prev": "p23",
+  "next": "p26",
+  "assetBase": "./assets/ep2/p24/",
+  "layers": [
+    {
+      "id": "yoni",
+      "src": "../shared/layer_yoni_smile.png",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": -4,
+        "top": 68,
+        "width": 50
+      },
+      "anims": [
+        "wiggle-slow"
+      ],
+      "alt": "요니"
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "variant": "happy",
+      "role": "char",
+      "z": 3,
+      "pos": {
+        "left": 56,
+        "top": 60,
+        "width": 50
+      },
+      "alt": "토리",
+      "anims": [
+        "breathe"
+      ]
+    },
+    {
+      "id": "yoni-scent1",
+      "src": "../shared/prop_scent_puff.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 8,
+        "top": 64,
+        "width": 26
+      },
+      "anims": [
+        "scent-rise",
+        "scent-d2"
+      ],
+      "alt": "요니 몸 향기"
+    },
+    {
+      "id": "yoni-scent2",
+      "src": "../shared/prop_scent_puff.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 20,
+        "top": 58,
+        "width": 24
+      },
+      "anims": [
+        "scent-rise",
+        "scent-d4"
+      ],
+      "alt": "요니 몸 향기"
+    },
+    {
+      "id": "tori-scent1",
+      "src": "../shared/prop_scent_puff.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 62,
+        "top": 86,
+        "width": 22
+      },
+      "anims": [
+        "scent-rise",
+        "scent-d1"
+      ],
+      "alt": "토리 발 향기"
+    },
+    {
+      "id": "tori-scent2",
+      "src": "../shared/prop_scent_puff.png",
+      "role": "prop",
+      "z": 4,
+      "pos": {
+        "left": 74,
+        "top": 82,
+        "width": 20
+      },
+      "anims": [
+        "scent-rise",
+        "scent-d3"
+      ],
+      "alt": "토리 발 향기"
+    },
+    {
+      "id": "hearts",
+      "src": "../shared/prop_hearts.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 25,
+        "top": 28,
+        "width": 48
+      },
+      "anims": [
+        "sparkle"
+      ],
+      "alt": "하트"
+    }
+  ]
+}

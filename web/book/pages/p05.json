@@ -2,34 +2,39 @@
   "id": "p05",
   "kind": "scene",
   "title": "나가고 싶어",
-  "text": "「박물관 밖으로 나가고 싶어!」 토리가 말했어요. 「내가 문 비밀번호를 알고 있어!」",
+  "text": "「박물관 밖으로 나가고 싶어!」 예쁜이가 말했어요. 「내가 문 비밀번호를 알고 있어! 내가 데려가 줄게」 토리가 말했어요.",
+  "caption": { "align": "sky-split" },
   "blank": false,
   "prev": "p04",
   "next": "p06",
   "assetBase": "./assets/ep1/p05/",
   "layers": [
     {
-      "id": "bg",
-      "src": "bg.jpg",
-      "role": "bg",
-      "z": 0
+      "id": "thought",
+      "src": "../../shared/prop_thought_meadow.png",
+      "role": "prop",
+      "z": 2,
+      "pos": { "left": 50, "top": 23, "width": 46 },
+      "alt": "꽃밭에 나간 예쁜이 상상",
+      "anims": ["float-up"]
+    },
+    {
+      "id": "thoughtTrail",
+      "src": "../../shared/prop_thought_trail.png",
+      "role": "prop",
+      "z": 4,
+      "pos": { "left": 46, "top": 41, "width": 9 },
+      "alt": "생각 구름 꼬리",
+      "anims": ["float-up"]
     },
     {
       "id": "yeppeuni",
       "pack": "yeppeuni",
-      "role": "char",
-      "z": 2,
-      "pos": { "left": 34, "top": 40, "width": 42 },
-      "alt": "예쁜이",
-      "anims": ["wiggle"]
-    },
-    {
-      "id": "tori",
-      "pack": "tori",
+      "variant": "wish",
       "role": "char",
       "z": 3,
-      "pos": { "left": 12, "top": 56, "width": 34 },
-      "alt": "토리"
+      "pos": { "left": -20, "top": 48, "width": 98 },
+      "alt": "나가고 싶어하는 예쁜이"
     }
   ]
 }

@@ -1,6 +1,6 @@
 (() => {
   /* 북·나레이션 자산 버전 — index.html ?v= 와 동일하게 유지 */
-  const CACHE_BUST = "b40";
+  const CACHE_BUST = "b213";
   const STORY_HUB = "/web/story/";
   const COVER_HOME = "/";
   const TURN_MS = 1320;
@@ -95,40 +95,124 @@
     if (pos.height != null) el.style.height = `${pos.height}%`;
   }
 
-  function renderToriPack(layer) {
+  function toriFaceSrc(layer, page, variant) {
+    if (layer.face) return assetUrl(page, layer.face);
+    if (variant) return packAsset("tori-expr", `layer_tori_${variant}.png`);
+    return packAsset("tori", "layer_tori.png");
+  }
+
+  function makeToriEar(side) {
+    const ear = document.createElement("img");
+    ear.className = `tori-ear tori-ear-${side}`;
+    ear.alt = "";
+    ear.draggable = false;
+    ear.decoding = "async";
+    ear.src = packAsset("tori", `layer_tori_ear_${side}.png`);
+    return ear;
+  }
+
+  function renderToriPack(layer, page) {
+    const variant = layer.variant || layer.pose || null;
+    const faceSrc = toriFaceSrc(layer, page, variant);
+    const zBody = layer.z || 2;
+
+    /* 뒷모습: 귀만 본체보다 낮은 z — 너머 캐릭터를 귀가 가리지 않음 */
+    if (variant === "back") {
+      const frag = document.createDocumentFragment();
+      const zEars = layer.earsZ != null ? layer.earsZ : Math.max(0, zBody - 1);
+
+      const earWrap = document.createElement("div");
+      earWrap.className = "book-layer book-pack book-pack-tori is-tori-ears";
+      earWrap.dataset.role = "prop";
+      earWrap.dataset.layerId = `${layer.id || "tori"}-ears`;
+      earWrap.style.zIndex = String(zEars);
+      applyPos(earWrap, layer.pos);
+      const earRoot = document.createElement("div");
+      earRoot.className = "tori is-back";
+      const sizer = document.createElement("img");
+      sizer.className = "tori-face";
+      sizer.alt = "";
+      sizer.draggable = false;
+      sizer.decoding = "async";
+      sizer.src = faceSrc;
+      sizer.style.visibility = "hidden";
+      earRoot.append(makeToriEar("l"), makeToriEar("r"), sizer);
+      earWrap.appendChild(earRoot);
+      frag.appendChild(earWrap);
+
+      const bodyWrap = document.createElement("div");
+      bodyWrap.className = "book-layer book-pack book-pack-tori";
+      bodyWrap.dataset.role = layer.role || "char";
+      bodyWrap.dataset.layerId = layer.id || "tori";
+      bodyWrap.style.zIndex = String(zBody);
+      applyPos(bodyWrap, layer.pos);
+      const bodyRoot = document.createElement("div");
+      bodyRoot.className = "tori is-back";
+      const face = document.createElement("img");
+      face.className = "tori-face";
+      face.alt = layer.alt || "토리";
+      face.draggable = false;
+      face.decoding = "async";
+      face.src = faceSrc;
+      bodyRoot.appendChild(face);
+      bodyWrap.appendChild(bodyRoot);
+      applyAnims(bodyWrap, layer.anims);
+      frag.appendChild(bodyWrap);
+      return frag;
+    }
+
     const wrap = document.createElement("div");
     wrap.className = "book-layer book-pack book-pack-tori";
     wrap.dataset.role = layer.role || "char";
     wrap.dataset.layerId = layer.id || "tori";
-    wrap.style.zIndex = String(layer.z || 2);
+    wrap.style.zIndex = String(zBody);
     applyPos(wrap, layer.pos);
 
     const root = document.createElement("div");
-    root.className = "tori";
-
-    const earL = document.createElement("img");
-    earL.className = "tori-ear tori-ear-l";
-    earL.alt = "";
-    earL.draggable = false;
-    earL.decoding = "async";
-    earL.src = packAsset("tori", "layer_tori_ear_l.png");
-
-    const earR = document.createElement("img");
-    earR.className = "tori-ear tori-ear-r";
-    earR.alt = "";
-    earR.draggable = false;
-    earR.decoding = "async";
-    earR.src = packAsset("tori", "layer_tori_ear_r.png");
+    root.className = variant ? `tori is-${variant}` : "tori";
 
     const face = document.createElement("img");
     face.className = "tori-face";
     face.alt = layer.alt || "토리";
     face.draggable = false;
     face.decoding = "async";
-    face.src = packAsset("tori", "layer_tori.png");
+    face.src = faceSrc;
 
-    root.append(earL, earR, face);
+    /* 귀 애니 레이어는 얼굴/몸 뒤 */
+    root.append(makeToriEar("l"), makeToriEar("r"), face);
     wrap.appendChild(root);
+    applyAnims(wrap, layer.anims);
+    return wrap;
+  }
+
+  function renderBanguliPack(layer) {
+    const wrap = document.createElement("div");
+    wrap.className = "book-layer book-pack book-pack-banguli";
+    wrap.dataset.role = layer.role || "char";
+    wrap.dataset.layerId = layer.id || "banguli";
+    wrap.style.zIndex = String(layer.z || 2);
+    applyPos(wrap, layer.pos);
+
+    const root = document.createElement("div");
+    root.className = "banguli";
+
+    const body = document.createElement("img");
+    body.className = "banguli-body";
+    body.alt = layer.alt || "방울이";
+    body.draggable = false;
+    body.decoding = "async";
+    body.src = packAsset("banguli", "layer_banguli.png");
+
+    const crown = document.createElement("img");
+    crown.className = "banguli-crown";
+    crown.alt = "";
+    crown.draggable = false;
+    crown.decoding = "async";
+    crown.src = packAsset("banguli", "layer_banguli_crown.png");
+
+    root.append(body, crown);
+    wrap.appendChild(root);
+    applyAnims(wrap, layer.anims);
     return wrap;
   }
 
@@ -140,24 +224,142 @@
     wrap.style.zIndex = String(layer.z || 2);
     applyPos(wrap, layer.pos);
 
+    const variant = layer.variant || layer.pose || null;
+    const dance = variant === "dance";
     const root = document.createElement("div");
-    root.className = "yeppeuni";
+    root.className = dance ? "yeppeuni is-dance" : (variant ? `yeppeuni is-${variant}` : "yeppeuni");
 
     const face = document.createElement("img");
     face.className = "yeppeuni-face";
     face.alt = layer.alt || "예쁜이";
     face.draggable = false;
     face.decoding = "async";
-    face.src = packAsset("yeppeuni", "layer_yeppeuni.png");
+    if (dance) {
+      face.src = packAsset("yeppeuni", "layer_yeppeuni_dance.png");
+    } else if (variant) {
+      face.src = packAsset("yeppeuni-expr", `layer_yeppeuni_${variant}.png`);
+    } else {
+      face.src = packAsset("yeppeuni", "layer_yeppeuni.png");
+    }
 
+    if (dance) {
+      const sparkle = document.createElement("img");
+      sparkle.className = "yeppeuni-sparkle";
+      sparkle.alt = "";
+      sparkle.draggable = false;
+      sparkle.decoding = "async";
+      sparkle.src = packAsset("yeppeuni", "layer_yeppeuni_sparkle.png");
+      root.appendChild(sparkle);
+    }
     root.appendChild(face);
     wrap.appendChild(root);
+    applyAnims(wrap, layer.anims);
+    return wrap;
+  }
+
+  function renderYoniPack(layer) {
+    const wrap = document.createElement("div");
+    wrap.className = "book-layer book-pack book-pack-yoni";
+    wrap.dataset.role = layer.role || "char";
+    wrap.dataset.layerId = layer.id || "yoni";
+    wrap.style.zIndex = String(layer.z || 2);
+    applyPos(wrap, layer.pos);
+
+    const root = document.createElement("div");
+    root.className = "yoni";
+    if (layer.variant === "wink" || layer.wink === true) {
+      wrap.classList.add("is-wink");
+    }
+
+    const face = document.createElement("img");
+    face.className = "yoni-face";
+    face.alt = layer.alt || "요니";
+    face.draggable = false;
+    face.decoding = "async";
+    face.src = packAsset("yoni", "layer_yoni.png");
+
+    const wink = document.createElement("img");
+    wink.className = "yoni-wink";
+    wink.alt = "";
+    wink.draggable = false;
+    wink.decoding = "async";
+    wink.src = packAsset("yoni", "layer_yoni_wink.png");
+
+    root.append(face, wink);
+    wrap.appendChild(root);
+    applyAnims(wrap, layer.anims);
+    return wrap;
+  }
+
+  /** 만화 폭발형 뾰족 버스트 — 불투명 다색 겹침이 뒤로 확산 */
+  function makeStarburstPath(spikes, outerR, innerR, wobble) {
+    const cx = 50;
+    const cy = 50;
+    const pts = [];
+    const n = spikes * 2;
+    for (let i = 0; i < n; i += 1) {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      const tip = i % 2 === 0;
+      const wob = 1 + Math.sin(i * 1.7 + spikes) * wobble;
+      const r = (tip ? outerR : innerR) * wob;
+      pts.push(`${(cx + Math.cos(a) * r).toFixed(2)} ${(cy + Math.sin(a) * r).toFixed(2)}`);
+    }
+    return `M${pts.join("L")}Z`;
+  }
+
+  function renderSpikeBurst(layer) {
+    const wrap = document.createElement("div");
+    wrap.className = "book-layer book-spike-burst";
+    wrap.dataset.role = layer.role || "prop";
+    wrap.dataset.layerId = layer.id || "";
+    wrap.setAttribute("aria-hidden", layer.alt ? "false" : "true");
+    if (layer.alt) wrap.setAttribute("aria-label", layer.alt);
+    wrap.style.zIndex = String(layer.z || 0);
+    applyPos(wrap, layer.pos);
+
+    /* 참고 이미지(빨강·노랑)와 다른 배합 — 핑크·하늘·민트·크림 */
+    const colors = Array.isArray(layer.colors) && layer.colors.length
+      ? layer.colors.slice(0, 4)
+      : ["#ff6b9d", "#5ec4ff", "#6fe3b0", "#fff0c2"];
+
+    const shapes = [
+      { spikes: 16, outer: 48, inner: 27, wobble: 0.07 },
+      { spikes: 14, outer: 44, inner: 26, wobble: 0.08 },
+      { spikes: 12, outer: 40, inner: 25, wobble: 0.06 },
+      { spikes: 11, outer: 36, inner: 24, wobble: 0.09 },
+    ];
+
+    colors.forEach((color, index) => {
+      const shape = shapes[index] || shapes[shapes.length - 1];
+      const cloud = document.createElement("div");
+      cloud.className = `book-spike-cloud book-spike-cloud-${index + 1}`;
+      cloud.style.setProperty("--spike-fill", color);
+      const d = makeStarburstPath(shape.spikes, shape.outer, shape.inner, shape.wobble);
+      cloud.innerHTML =
+        `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">` +
+        `<path d="${d}" fill="var(--spike-fill)" stroke="#3d2a1c" stroke-width="1.15" ` +
+        `stroke-linejoin="round" paint-order="stroke fill"/></svg>`;
+      wrap.appendChild(cloud);
+    });
+
+    applyAnims(wrap, layer.anims);
     return wrap;
   }
 
   function renderLayer(page, layer, opts) {
+    if (layer.effect === "spike-burst") {
+      return renderSpikeBurst(layer);
+    }
     if (layer.pack === "tori") {
-      const el = renderToriPack(layer);
+      const el = renderToriPack(layer, page);
+      if (opts.interactive && layer.draggable && opts.phone) {
+        el.dataset.draggable = "true";
+        setupDrag(el, opts.phone);
+      }
+      return el;
+    }
+    if (layer.pack === "banguli") {
+      const el = renderBanguliPack(layer);
       if (opts.interactive && layer.draggable && opts.phone) {
         el.dataset.draggable = "true";
         setupDrag(el, opts.phone);
@@ -166,6 +368,14 @@
     }
     if (layer.pack === "yeppeuni") {
       const el = renderYeppeuniPack(layer);
+      if (opts.interactive && layer.draggable && opts.phone) {
+        el.dataset.draggable = "true";
+        setupDrag(el, opts.phone);
+      }
+      return el;
+    }
+    if (layer.pack === "yoni") {
+      const el = renderYoniPack(layer);
       if (opts.interactive && layer.draggable && opts.phone) {
         el.dataset.draggable = "true";
         setupDrag(el, opts.phone);
@@ -203,6 +413,8 @@
       box.appendChild(title);
       return box;
     }
+    if (heading.shade) box.classList.add("has-shade");
+    if (heading.top != null) box.style.top = `${heading.top}%`;
     if (heading.eyebrow) {
       const ep = document.createElement("p");
       ep.className = "book-heading-ep";
@@ -308,32 +520,165 @@
   }
 
   /**
-   * PC·태블릿 = 펼친 책. 세로가 짧은 폰 가로는 한 페이지.
+   * 세로(폰·패드) = 한 쪽(그림+캡션).
+   * 가로(폰·패드)와 PC(폭 1100+) = 왼쪽 그림, 오른쪽 캡션.
    * @returns {boolean}
    */
   function wantsSpread() {
     const w = window.innerWidth || 0;
     const h = window.innerHeight || 0;
-    if (w >= 1100 && h >= 640) return true;
-    return w >= 768 && h >= 700;
+    if (w >= 1100) return true;
+    return w > h;
   }
 
   function storyIndexOf(pages, id) {
     return pages.findIndex((page) => page.id === id);
   }
 
-  function spreadStart(index) {
-    return index - (index % 2);
-  }
-
-  function stepIndex(index, dir, spread, length) {
-    if (spread) {
-      const start = spreadStart(index);
-      return dir > 0 ? start + 2 : start - 2;
-    }
+  function stepIndex(index, dir, length) {
     const next = index + (dir > 0 ? 1 : -1);
     if (next >= length) return length;
     return next;
+  }
+
+  /**
+   * 본문 캡션의 의성어(ono)·의태어(mimo). 긴 말부터 맞춰 짧은 말이 앞부분을 가로채지 않게 한다.
+   * 「으으」는 강조하지 않는다.
+   */
+  const SOUND_KIND = [
+    ["훌쩍훌쩍", "ono"],
+    ["꿈틀꿈틀", "mimo"],
+    ["살랑살랑", "mimo"],
+    ["방울방울", "mimo"],
+    ["샤방샤방", "mimo"],
+    ["통통통", "mimo"],
+    ["스르륵", "ono"],
+    ["냠냠", "mimo"],
+    ["폴짝", "mimo"],
+    ["빙글", "mimo"],
+    ["빙긋", "mimo"],
+    ["폴폴", "mimo"],
+    ["솔솔", "mimo"],
+    ["쿵", "ono"],
+    ["푹", "ono"],
+    ["삐", "ono"],
+  ];
+  const SOUND_RE = new RegExp(SOUND_KIND.map((pair) => pair[0]).join("|"), "g");
+  const SOUND_CLASS = Object.fromEntries(SOUND_KIND);
+
+  function appendCaptionRuns(parent, text) {
+    const source = String(text || "");
+    SOUND_RE.lastIndex = 0;
+    let cursor = 0;
+    let match;
+    while ((match = SOUND_RE.exec(source))) {
+      if (match.index > cursor) {
+        parent.appendChild(document.createTextNode(source.slice(cursor, match.index)));
+      }
+      const word = document.createElement("span");
+      word.className = `book-sound is-${SOUND_CLASS[match[0]]}`;
+      for (const ch of match[0]) {
+        const mark = document.createElement("span");
+        mark.className = "book-sound-ch";
+        mark.textContent = ch;
+        word.appendChild(mark);
+      }
+      parent.appendChild(word);
+      cursor = match.index + match[0].length;
+    }
+    if (cursor < source.length) {
+      parent.appendChild(document.createTextNode(source.slice(cursor)));
+    }
+  }
+
+  function fillCaption(el, text) {
+    el.replaceChildren();
+    appendCaptionRuns(el, text);
+  }
+
+  function captionText(page) {
+    if (!page) return "";
+    const cap = page.caption || null;
+    if (cap && cap.align === "sky-split") {
+      const full = Array.isArray(cap.full) ? cap.full.join(" ") : String(cap.full || "");
+      const left = Array.isArray(cap.left) ? cap.left.join(" ") : String(cap.left || "");
+      const joined = [full, left].map((part) => String(part).trim()).filter(Boolean).join(" ");
+      if (joined) return joined;
+    }
+    return String(page.text || "").trim();
+  }
+
+  const skySplitText = new WeakMap();
+
+  /** 나눌 문구만 기억한다. 화면에 넣기 전에 settleSkySplits가 줄을 확정한다. */
+  function layoutSkySplitCaption(wrap, text) {
+    const full = wrap.querySelector(".book-caption-full");
+    const left = wrap.querySelector(".book-caption-left");
+    if (!full || !left) return;
+    const source = String(text || "").replace(/\s+/g, " ").trim();
+    if (!source) {
+      left.remove();
+      wrap.classList.remove("is-sky-pending");
+      return;
+    }
+    skySplitText.set(wrap, source);
+    wrap.classList.add("is-sky-pending");
+  }
+
+  /** 문서에 붙은 뒤에만 측정해서, 전체 문장이 보였다가 갈라지는 튐을 막는다. */
+  function applySkySplitNow(wrap) {
+    const full = wrap.querySelector(".book-caption-full");
+    const left = wrap.querySelector(".book-caption-left");
+    const source = skySplitText.get(wrap);
+    if (!full || !left || !source || !wrap.isConnected) return false;
+    const width = full.getBoundingClientRect().width;
+    if (!(width > 0)) return false;
+
+    const cs = getComputedStyle(full);
+    let lineHeight = parseFloat(cs.lineHeight);
+    if (!Number.isFinite(lineHeight) || lineHeight <= 0) {
+      lineHeight = (parseFloat(cs.fontSize) || 16) * 1.35;
+    }
+    const maxH = lineHeight * 2.15;
+
+    let lo = 0;
+    let hi = source.length;
+    let best = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      full.textContent = source.slice(0, mid);
+      if (full.offsetHeight <= maxH) {
+        best = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+
+    let split = best;
+    if (best > 0 && best < source.length) {
+      const head = source.slice(0, best);
+      const space = head.lastIndexOf(" ");
+      if (space > 0) split = space + 1;
+    }
+
+    const topText = source.slice(0, split).trim();
+    const restText = source.slice(split).trim();
+    fillCaption(full, topText);
+    if (restText) fillCaption(left, restText);
+    else left.remove();
+    wrap.classList.remove("is-sky-pending");
+    return true;
+  }
+
+  function settleSkySplits(root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll(".book-caption.is-caption-sky-split.is-sky-pending").forEach((wrap) => {
+      if (applySkySplitNow(wrap)) return;
+      requestAnimationFrame(() => {
+        if (wrap.isConnected && wrap.classList.contains("is-sky-pending")) applySkySplitNow(wrap);
+      });
+    });
   }
 
   /**
@@ -341,41 +686,147 @@
    * @param {{ folio?: number|null, interactive?: boolean, phone?: HTMLElement }} opts
    */
   function renderPaper(page, opts) {
+    const mode = (opts && opts.mode) || "full";
+    const showPicture = mode !== "caption";
+    const showCaption = mode !== "picture";
     const paper = document.createElement("div");
     paper.className = "book-paper";
     if (!page) {
       paper.classList.add("is-endpaper");
       return paper;
     }
+    if (mode === "caption") paper.classList.add("is-caption-only");
     if (page.blank || (!page.text && !(page.layers && page.layers.length))) {
       paper.classList.add("is-blank");
     }
+    if (showPicture && page.tone) paper.classList.add(`is-tone-${page.tone}`);
 
-    const layers = Array.isArray(page.layers) ? page.layers.slice() : [];
-    layers.sort((a, b) => (a.z || 0) - (b.z || 0));
-    if (layers.length) {
-      const stage = document.createElement("div");
-      stage.className = "book-stage";
-      layers.forEach((layer) => {
-        stage.appendChild(renderLayer(page, layer, {
-          interactive: !!opts.interactive,
-          phone: opts.phone,
-        }));
-      });
-      paper.appendChild(stage);
-    }
+    const captionAlign = page.caption && page.caption.align;
+    const isEndPage = captionAlign === "end";
+    if (isEndPage) paper.classList.add("is-end-page");
 
-    const heading = renderHeading(page.heading);
-    if (heading) paper.appendChild(heading);
-
-    if (page.text) {
+    function makeEndCaption() {
+      const text = captionText(page);
+      if (!text) return null;
       const cap = document.createElement("p");
-      cap.className = "book-caption";
-      cap.textContent = page.text;
-      paper.appendChild(cap);
+      cap.className = "book-caption is-caption-end";
+      fillCaption(cap, text);
+      return cap;
     }
 
-    if (opts.folio) {
+    if (showPicture) {
+      const layers = Array.isArray(page.layers) ? page.layers.slice() : [];
+      layers.sort((a, b) => (a.z || 0) - (b.z || 0));
+      let stage = null;
+      if (layers.length) {
+        stage = document.createElement("div");
+        stage.className = "book-stage";
+        layers.forEach((layer) => {
+          stage.appendChild(renderLayer(page, layer, {
+            interactive: !!opts.interactive,
+            phone: opts.phone,
+          }));
+        });
+      }
+
+      if (isEndPage && stage) {
+        const group = document.createElement("div");
+        group.className = "book-end-group";
+        group.appendChild(stage);
+        /* 세로(한 쪽): 캐릭터+끝. 가로 왼쪽(picture): 캐릭터만 — 끝은 오른쪽 캡션 칸 */
+        if (showCaption) {
+          const endCap = makeEndCaption();
+          if (endCap) group.appendChild(endCap);
+        }
+        paper.appendChild(group);
+      } else if (stage) {
+        paper.appendChild(stage);
+      }
+
+      if (mode !== "picture" && !isEndPage) {
+        const heading = renderHeading(page.heading);
+        if (heading) paper.appendChild(heading);
+      }
+    }
+
+    if (showCaption && mode === "caption") {
+      const heading = renderHeading(page.heading);
+      if (heading) {
+        heading.style.top = "";
+        heading.classList.add("is-spread-title");
+        paper.appendChild(heading);
+      }
+      if (isEndPage) {
+        const endCap = makeEndCaption();
+        if (endCap) paper.appendChild(endCap);
+      } else {
+        const text = captionText(page);
+        if (text) {
+          const cap = document.createElement("p");
+          cap.className = "book-caption is-caption-center";
+          fillCaption(cap, text);
+          paper.appendChild(cap);
+        }
+      }
+    } else if (!isEndPage && showCaption && (page.text || (page.caption && page.caption.align === "sky-split"))) {
+      const align = page.caption && page.caption.align;
+      if (align === "sky-split") {
+        const wrap = document.createElement("div");
+        wrap.className = "book-caption is-caption-sky-split";
+        const stack = document.createElement("div");
+        stack.className = "book-caption-stack";
+        const full = document.createElement("p");
+        full.className = "book-caption-full";
+        const left = document.createElement("p");
+        left.className = "book-caption-left";
+        stack.appendChild(full);
+        stack.appendChild(left);
+        wrap.appendChild(stack);
+        paper.appendChild(wrap);
+
+        const explicitFull = page.caption && page.caption.full;
+        const explicitLeft = page.caption && page.caption.left;
+        const hasExplicit =
+          (Array.isArray(explicitFull) && explicitFull.length) ||
+          typeof explicitFull === "string" ||
+          (Array.isArray(explicitLeft) && explicitLeft.length) ||
+          typeof explicitLeft === "string";
+
+        if (hasExplicit) {
+          const fullText = Array.isArray(explicitFull)
+            ? explicitFull.join(" ")
+            : String(explicitFull || "");
+          const leftText = Array.isArray(explicitLeft)
+            ? explicitLeft.join("\n")
+            : String(explicitLeft || "");
+          fillCaption(full, fullText);
+          if (leftText) {
+            left.replaceChildren();
+            leftText.split("\n").forEach((line, i) => {
+              if (i) left.appendChild(document.createElement("br"));
+              appendCaptionRuns(left, line);
+            });
+          } else {
+            left.remove();
+          }
+        } else {
+          layoutSkySplitCaption(wrap, String(page.text || ""));
+        }
+      } else {
+        const cap = document.createElement("p");
+        const sky = align === "sky" || align === "top";
+        const skyLeft = align === "sky-left" || align === "top-left";
+        cap.className = skyLeft
+          ? "book-caption is-caption-sky-left"
+          : sky
+            ? "book-caption is-caption-sky"
+            : "book-caption";
+        fillCaption(cap, page.text);
+        paper.appendChild(cap);
+      }
+    }
+
+    if (opts.folio && mode !== "caption") {
       const folio = document.createElement("span");
       folio.className = `book-folio ${opts.side === "left" ? "is-folio-left" : "is-folio-right"}`;
       folio.textContent = String(opts.folio);
@@ -384,9 +835,17 @@
     return paper;
   }
 
-  function paintSlot(slot, page, folio, interactive, phone) {
+  function paintSlot(slot, page, folio, interactive, phone, mode) {
     const side = slot.classList.contains("book-page-left") ? "left" : "right";
-    slot.replaceChildren(renderPaper(page, { folio, interactive, phone, side }));
+    const renderMode = mode || "full";
+    slot.replaceChildren(renderPaper(page, {
+      folio,
+      interactive: !!interactive && renderMode !== "caption",
+      phone,
+      side,
+      mode: renderMode,
+    }));
+    settleSkySplits(slot);
     if (page) slot.dataset.pageId = page.id;
     else delete slot.dataset.pageId;
   }
@@ -397,12 +856,8 @@
    * @param {string} pageId
    * @param {boolean} spreadMode
    */
-  function visibleCovers(story, focus, pageId, spreadMode) {
-    if (!spreadMode) return !!(story[focus] && story[focus].id === pageId);
-    const start = spreadStart(focus);
-    const left = story[start];
-    const right = story[start + 1];
-    return (left && left.id === pageId) || (right && right.id === pageId);
+  function visibleCovers(story, focus, pageId) {
+    return !!(story[focus] && story[focus].id === pageId);
   }
 
   /**
@@ -456,12 +911,20 @@
     shell.append(board, live);
     phone.appendChild(shell);
 
+    const topNav = document.createElement("div");
+    topNav.className = "book-top-nav";
     const home = document.createElement("a");
     home.className = "book-home";
     home.href = COVER_HOME;
     home.setAttribute("aria-label", "표지로");
     home.innerHTML = '<span class="book-home-icon" aria-hidden="true"></span>';
-    shell.appendChild(home);
+    const epStart = document.createElement("button");
+    epStart.type = "button";
+    epStart.className = "book-ep-start";
+    epStart.setAttribute("aria-label", "이 이야기 첫 장으로");
+    epStart.innerHTML = '<span class="book-ep-start-icon" aria-hidden="true"></span>';
+    topNav.append(home, epStart);
+    shell.appendChild(topNav);
 
     /** @type {ReturnType<typeof window.ToriNarration.create>|null} */
     let narration = null;
@@ -473,7 +936,7 @@
           if (busy || cueNav) return false;
           const index = storyIndexOf(story, pageId);
           if (index < 0) return false;
-          if (visibleCovers(story, focus, pageId, spreadOn())) return true;
+          if (visibleCovers(story, focus, pageId)) return true;
           cueNav = true;
           goToIndex(index, { fromCue: true }).finally(() => {
             cueNav = false;
@@ -486,6 +949,10 @@
 
     home.addEventListener("click", () => {
       if (narration) narration.pause();
+    });
+    epStart.addEventListener("click", () => {
+      if (narration) narration.pause();
+      goToIndex(0);
     });
 
     function spreadOn() {
@@ -526,31 +993,32 @@
     }
 
     function pagesFor(index) {
-      const on = spreadOn();
-      if (!on) {
-        const page = story[index] || null;
+      const page = story[index] || null;
+      const folio = page ? index + 1 : null;
+      if (!spreadOn()) {
         return {
           left: null,
           right: page,
+          leftMode: "full",
+          rightMode: "full",
           leftFolio: null,
-          rightFolio: page ? index + 1 : null,
+          rightFolio: folio,
         };
       }
-      const start = spreadStart(Math.max(0, index));
-      const left = story[start] || null;
-      const right = story[start + 1] || null;
       return {
-        left,
-        right,
-        leftFolio: left ? start + 1 : null,
-        rightFolio: right ? start + 2 : null,
+        left: page,
+        right: page,
+        leftMode: "picture",
+        rightMode: "caption",
+        leftFolio: folio,
+        rightFolio: null,
       };
     }
 
     function paintStatic(index) {
       const view = pagesFor(index);
-      paintSlot(slotLeft, view.left, view.leftFolio, true, phone);
-      paintSlot(slotRight, view.right, view.rightFolio, true, phone);
+      paintSlot(slotLeft, view.left, view.leftFolio, true, phone, view.leftMode);
+      paintSlot(slotRight, view.right, view.rightFolio, true, phone, view.rightMode);
       const shown = view.right || view.left;
       phone.dataset.page = shown ? shown.id : "";
     }
@@ -570,8 +1038,10 @@
     }
 
     function syncEdges() {
-      const prevOk = stepIndex(focus, -1, spreadOn(), story.length) >= 0 || focus <= (spreadOn() ? 1 : 0);
-      const nextOk = stepIndex(focus, 1, spreadOn(), story.length) < story.length;
+      const prevOk = stepIndex(focus, -1, story.length) >= 0 || focus <= 0;
+      const nextOk =
+        stepIndex(focus, 1, story.length) < story.length ||
+        focus >= story.length - 1;
       edgePrev.disabled = busy || !prevOk;
       edgeNext.disabled = busy || !nextOk;
     }
@@ -608,12 +1078,8 @@
         if (narration && !(navOpts && navOpts.fromCue)) narration.syncToPage(story[focus].id);
         return;
       }
-      const spreadMode = spreadOn();
-      const fromStart = spreadMode ? spreadStart(focus) : focus;
-      const toStart = spreadMode ? spreadStart(index) : index;
-      const delta = toStart - fromStart;
-      const step = spreadMode ? 2 : 1;
-      if (Math.abs(delta) === step) {
+      const delta = index - focus;
+      if (Math.abs(delta) === 1) {
         await turn(delta > 0 ? 1 : -1, navOpts);
         return;
       }
@@ -624,10 +1090,15 @@
       syncEdges();
     }
 
-    function face(page, folio, side) {
+    function face(page, folio, side, mode) {
       const el = document.createElement("div");
       el.className = "book-turn-face";
-      el.appendChild(renderPaper(page, { folio, interactive: false, side }));
+      el.appendChild(renderPaper(page, {
+        folio,
+        interactive: false,
+        side,
+        mode: mode || "full",
+      }));
       return el;
     }
 
@@ -656,13 +1127,17 @@
     async function turn(dir, navOpts) {
       if (busy) return;
       const spreadMode = spreadOn();
-      const next = stepIndex(focus, dir, spreadMode, story.length);
+      const next = stepIndex(focus, dir, story.length);
       if (dir < 0 && next < 0) {
         if (narration) narration.pause();
         location.assign(STORY_HUB);
         return;
       }
-      if (dir > 0 && next >= story.length) return;
+      if (dir > 0 && next >= story.length) {
+        if (narration) narration.pause();
+        location.assign(STORY_HUB);
+        return;
+      }
       if (next < 0 || next >= story.length) return;
 
       busy = true;
@@ -672,45 +1147,67 @@
       const from = pagesFor(focus);
       const to = pagesFor(next);
 
-      if (spreadMode) {
-        if (dir > 0) paintSlot(slotRight, to.right, to.rightFolio, false, phone);
-        else paintSlot(slotLeft, to.left, to.leftFolio, false, phone);
-      } else if (dir > 0) {
-        paintSlot(slotRight, to.right, to.rightFolio, false, phone);
-      }
-
       const sheet = document.createElement("div");
       sheet.className = `book-turn ${dir > 0 ? "is-forward" : "is-backward"}`;
       sheet.setAttribute("aria-hidden", "true");
       sheet.style.transition = "none";
 
+      /*
+        펼침 넘김 = 실제 책장:
+        - 앞(→): 오른 캡션 장이 책등 기준으로 넘어가며, 뒷면(다음 그림)이
+          왼쪽으로 덮인다.
+        - 뒤(←): 왼 그림 장이 넘어가며, 뒷면(이전 캡션)이 오른쪽으로 덮인다.
+       */
       const front = face(
         dir > 0 ? from.right : (spreadMode ? from.left : story[next]),
         dir > 0 ? from.rightFolio : (spreadMode ? from.leftFolio : next + 1),
-        dir > 0 || !spreadMode ? "right" : "left"
+        dir > 0 || !spreadMode ? "right" : "left",
+        dir > 0 ? from.rightMode : (spreadMode ? from.leftMode : "full")
       );
       front.classList.add("is-front");
 
       let backPage;
       let backFolio;
       let backSide = "right";
+      let backMode = "full";
       if (dir > 0) {
+        /* 뒷면 = 다음에 왼쪽에 앉을 그림 */
         backPage = spreadMode ? to.left : to.right;
         backFolio = spreadMode ? to.leftFolio : to.rightFolio;
         backSide = spreadMode ? "left" : "right";
+        backMode = spreadMode ? to.leftMode : to.rightMode;
       } else if (spreadMode) {
+        /* 뒷면 = 이전에 오른쪽에 앉을 캡션 */
         backPage = to.right;
         backFolio = to.rightFolio;
         backSide = "right";
+        backMode = to.rightMode;
       } else {
         backPage = story[next];
         backFolio = next + 1;
       }
-      const back = face(backPage, backFolio, backSide);
+      const back = face(backPage, backFolio, backSide, backMode);
       back.classList.add("is-back");
       sheet.append(front, back);
+      /* 오버레이를 먼저 얹어 밑장 교체가 비치지 않게 */
       spread.appendChild(sheet);
+      settleSkySplits(sheet);
       void sheet.offsetWidth;
+
+      /*
+        장이 덮는 쪽만 먼저 목적 내용으로 교체.
+        반대쪽은 장이 거의 덮을 때쯤 바꿔, 뒤집히는 뒷면과 맞춤.
+       */
+      if (spreadMode) {
+        if (dir > 0) {
+          paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
+        } else {
+          paintSlot(slotLeft, to.left, to.leftFolio, false, phone, to.leftMode);
+        }
+      } else if (dir > 0) {
+        paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
+      }
+
       sheet.style.transition = "";
 
       await new Promise((resolve) => {
@@ -721,14 +1218,42 @@
           });
         });
       });
+
+      let otherPaintTimer = 0;
+      if (spreadMode) {
+        otherPaintTimer = window.setTimeout(() => {
+          if (dir > 0) {
+            paintSlot(slotLeft, to.left, to.leftFolio, false, phone, to.leftMode);
+          } else {
+            paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
+          }
+        }, Math.floor(TURN_MS * 0.72));
+      }
+
       await waitTurn(sheet);
-      // 최종 쪽을 먼저 깔고, 음영·장 오버레이를 짧게 페이드아웃한 뒤 제거
+      if (otherPaintTimer) {
+        window.clearTimeout(otherPaintTimer);
+        otherPaintTimer = 0;
+      }
+      /* 타이머가 안 불렸으면 반대쪽을 지금 확정 — 장 제거 전에 밑장을 맞춤 */
+      if (spreadMode) {
+        if (dir > 0) {
+          paintSlot(slotLeft, to.left, to.leftFolio, false, phone, to.leftMode);
+        } else {
+          paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
+        }
+      }
       commit(next, navOpts);
-      sheet.classList.add("is-settle");
-      phone.classList.add("is-turn-settle");
-      await new Promise((resolve) => window.setTimeout(resolve, SETTLE_MS));
+      /*
+        3D 장에 opacity 페이드(is-settle)를 주면 일부 브라우저에서
+        backface-visibility가 깨지며 이전 면(앞면)이 한 프레임 비친다.
+        → 밑장을 맞춘 뒤 장은 바로 제거한다.
+       */
       sheet.remove();
-      phone.classList.remove("is-turning-forward", "is-turning-backward", "is-turn-settle");
+      phone.classList.add("is-turn-settle");
+      phone.classList.remove("is-turning-forward", "is-turning-backward");
+      await new Promise((resolve) => window.setTimeout(resolve, Math.min(SETTLE_MS, 120)));
+      phone.classList.remove("is-turn-settle");
       busy = false;
       syncEdges();
     }
@@ -808,6 +1333,28 @@
   }
 
   /**
+   * @param {{ episodes?: Array<{ story?: string[], audio?: any, ready?: boolean, entry?: string|null }>, story?: string[], entry?: string }} manifest
+   * @param {string} requested
+   * @returns {{ storyIds: string[], audio: any } | null}
+   */
+  function resolveEpisodeStory(manifest, requested) {
+    const episodes = Array.isArray(manifest.episodes) ? manifest.episodes : [];
+    for (let i = 0; i < episodes.length; i++) {
+      const ep = episodes[i];
+      const pages = Array.isArray(ep.story) ? ep.story : [];
+      if (!pages.length) continue;
+      if (pages.includes(requested)) {
+        return { storyIds: pages, audio: ep.audio || null };
+      }
+    }
+    const fallback = Array.isArray(manifest.story) ? manifest.story : [];
+    if (fallback.includes(requested)) {
+      return { storyIds: fallback, audio: episodeAudioForStory(manifest, fallback) };
+    }
+    return null;
+  }
+
+  /**
    * @param {{ episodes?: Array<{ story?: string[], audio?: any, ready?: boolean }>, story?: string[] }} manifest
    * @param {string[]} storyIds
    */
@@ -856,12 +1403,16 @@
     phone.dataset.page = page.id;
     const paper = renderPaper(page, { interactive: true, phone, folio: null, side: "right" });
     phone.appendChild(paper);
+    settleSkySplits(phone);
+    const topNav = document.createElement("div");
+    topNav.className = "book-top-nav";
     const home = document.createElement("a");
     home.className = "book-home";
     home.href = COVER_HOME;
     home.setAttribute("aria-label", "표지로");
     home.innerHTML = '<span class="book-home-icon" aria-hidden="true"></span>';
-    phone.appendChild(home);
+    topNav.appendChild(home);
+    phone.appendChild(topNav);
     setupPageSwipe(phone, page);
   }
 
@@ -884,15 +1435,15 @@
       return;
     }
 
-    const storyIds = Array.isArray(manifest.story) ? manifest.story : [];
-    const requested = qs("p") || (storyIds[0] || manifest.entry || "cover");
+    const defaultStory = Array.isArray(manifest.story) ? manifest.story : [];
+    const requested = qs("p") || (defaultStory[0] || manifest.entry || "cover");
+    const resolved = resolveEpisodeStory(manifest, requested);
 
-    if (storyIds.includes(requested)) {
+    if (resolved && resolved.storyIds.length) {
       try {
-        const story = await Promise.all(storyIds.map((id) => loadPage(id)));
+        const story = await Promise.all(resolved.storyIds.map((id) => loadPage(id)));
         const index = Math.max(0, story.findIndex((page) => page.id === requested));
-        const audio = episodeAudioForStory(manifest, storyIds);
-        mountStory(phone, story, index, { audio });
+        mountStory(phone, story, index, { audio: resolved.audio });
       } catch (err) {
         console.error(err);
         showError(phone, "이야기 페이지를 불러오지 못했어요.", STORY_HUB, "이야기 목록으로");

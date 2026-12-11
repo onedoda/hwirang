@@ -1,0 +1,105 @@
+{
+  "id": "p16",
+  "kind": "scene",
+  "title": "고악한 냄새",
+  "text": "「으으… 냄새가 너무 고약해!」 토리가 훌쩍훌쩍 울었어요.",
+  "caption": { "align": "sky" },
+  "tone": "gloomy",
+  "blank": false,
+  "prev": "p15",
+  "next": "p17",
+  "assetBase": "./assets/ep2/p16/",
+  "layers": [
+    {
+      "id": "leafPile",
+      "src": "../shared/prop_ginkgo_leaf_pile.png",
+      "role": "prop",
+      "z": 1,
+      "pos": {
+        "left": 18,
+        "top": 68,
+        "width": 64
+      },
+      "alt": "은행잎 더미"
+    },
+    {
+      "id": "fruits",
+      "src": "../shared/prop_ginkgo_fruit_pile.png",
+      "role": "prop",
+      "z": 2,
+      "pos": {
+        "left": 32,
+        "top": 70,
+        "width": 36
+      },
+      "alt": "은행 열매 더미"
+    },
+    {
+      "id": "squish",
+      "src": "../shared/prop_ginkgo_squish.png",
+      "role": "prop",
+      "z": 2,
+      "pos": {
+        "left": 40,
+        "top": 72,
+        "width": 22
+      },
+      "alt": "밟힌 은행 열매"
+    },
+    {
+      "id": "tori",
+      "pack": "tori",
+      "variant": "cry",
+      "role": "char",
+      "z": 4,
+      "pos": {
+        "left": 18,
+        "top": 28,
+        "width": 64
+      },
+      "alt": "우는 토리",
+      "anims": [
+        "shake-cry"
+      ]
+    },
+    {
+      "id": "stinkFeet",
+      "src": "../shared/prop_stink_wiggle.png",
+      "role": "prop",
+      "z": 5,
+      "pos": {
+        "left": 36,
+        "top": 58,
+        "width": 24
+      },
+      "anims": [
+        "stink-spread"
+      ],
+      "alt": "오른발에서 퍼지는 냄새"
+    },
+    {
+      "id": "tearL",
+      "src": "../shared/prop_tear_dot.png",
+      "role": "prop",
+      "z": 6,
+      "pos": {
+        "left": 35,
+        "top": 47.5,
+        "width": 2.6
+      },
+      "alt": "눈물"
+    },
+    {
+      "id": "tearR",
+      "src": "../shared/prop_tear_dot.png",
+      "role": "prop",
+      "z": 6,
+      "pos": {
+        "left": 57,
+        "top": 47.2,
+        "width": 2.6
+      },
+      "alt": "눈물"
+    }
+  ]
+}

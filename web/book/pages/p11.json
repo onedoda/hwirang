@@ -1,34 +1,33 @@
 {
   "id": "p11",
   "kind": "scene",
-  "title": "다시 입장",
-  "text": "「잘 췄어? 같이 들어가자!」 비밀번호 삐!삐! 문이 열렸어요.",
+  "title": "박물관 앞",
+  "text": "「예쁜이! 잘 췄어? 이제 같이 박물관에 돌아가자.」 토리는 예쁜이를 다시 박물관에 데려다 주었어요.",
   "blank": false,
   "prev": "p10",
   "next": "p12",
   "assetBase": "./assets/ep1/p11/",
   "layers": [
+    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
     {
-      "id": "bg",
-      "src": "bg.jpg",
-      "role": "bg",
-      "z": 0
+      "id": "yeppeuni",
+      "pack": "yeppeuni",
+      "variant": "happy",
+      "role": "char",
+      "z": 2,
+      "pos": { "left": 10, "top": 52, "width": 42 },
+      "anims": ["breathe"],
+      "alt": "박물관을 보는 예쁜이"
     },
     {
       "id": "tori",
       "pack": "tori",
+      "variant": "happy",
       "role": "char",
-      "z": 2,
-      "pos": { "left": 10, "top": 52, "width": 36 },
-      "alt": "토리"
-    },
-    {
-      "id": "yeppeuni",
-      "pack": "yeppeuni",
-      "role": "char",
-      "z": 2,
-      "pos": { "left": 48, "top": 46, "width": 42 },
-      "alt": "예쁜이"
+      "z": 3,
+      "pos": { "left": 52, "top": 56, "width": 34 },
+      "anims": ["breathe"],
+      "alt": "박물관을 보는 토리"
     }
   ]
 }

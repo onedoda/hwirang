@@ -201,9 +201,83 @@ a.hub-card.is-pressed {
   font-size: clamp(28px, 8vw, 36px);
   color: #8a6a4a;
 }
+.hub-card .thumb.thumb-anim {
+  overflow: hidden;
+  padding: 7%;
+}
+.hub-card .thumb .yeppeuni {
+  width: 100%;
+  display: block;
+}
+.hub-card .thumb .yeppeuni-face {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+.hub-card .thumb .thumb-yoni-bloom {
+  position: relative;
+  width: 118%;
+  margin-left: -6%;
+  display: block;
+}
+.hub-card .thumb .thumb-yoni-eat {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+.hub-card .thumb .thumb-pat {
+  position: absolute;
+  height: auto;
+  display: block;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  animation: hub-yoni-bloom 5.8s ease-out infinite;
+}
+.hub-card .thumb .thumb-pat:nth-of-type(2) { animation-delay: 0.15s; }
+.hub-card .thumb .thumb-pat:nth-of-type(3) { animation-delay: 0.55s; }
+.hub-card .thumb .thumb-pat:nth-of-type(4) { animation-delay: 0.95s; }
+.hub-card .thumb .thumb-pat:nth-of-type(5) { animation-delay: 1.35s; }
+.hub-card .thumb .thumb-pat:nth-of-type(6) { animation-delay: 1.75s; }
+.hub-card .thumb .thumb-pat:nth-of-type(7) { animation-delay: 2.15s; }
+.hub-card .thumb .thumb-pat:nth-of-type(8) { animation-delay: 2.55s; }
+.hub-card .thumb .thumb-pat:nth-of-type(9) { animation-delay: 2.95s; }
+.hub-card .thumb .thumb-pat:nth-of-type(10) { animation-delay: 3.35s; }
+@keyframes hub-yoni-bloom {
+  0%, 6% {
+    opacity: 0;
+    transform: scale(0.28);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  22%, 78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  90%, 100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
 .hub-card .thumb.is-empty {
   background: rgba(255, 255, 255, 0.4);
   color: #a08060;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-card .thumb .yeppeuni,
+  .hub-card .thumb .yeppeuni.is-dance,
+  .hub-card .thumb .yeppeuni-sparkle,
+  .hub-card .thumb .thumb-pat {
+    animation: none !important;
+  }
+  .hub-card .thumb .thumb-pat {
+    opacity: 1;
+    transform: none;
+  }
 }
 .hub-card .meta { flex: 1; min-width: 0; }
 .hub-card .ep-label {
@@ -232,6 +306,10 @@ a.hub-card.is-pressed {
 .hub-card.ep1 { --stroke: #f08a1e; }
 .hub-card.ep1 .name { color: #a0522d; }
 .hub-card.ep1 .ep-label { color: #c45f12; }
+
+.hub-card.ep2 { --stroke: #e078b0; }
+.hub-card.ep2 .name { color: #b04a88; }
+.hub-card.ep2 .ep-label { color: #c45f9a; }
 
 .hub-card.is-soon {
   --stroke: #b8a090;

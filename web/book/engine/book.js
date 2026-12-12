@@ -1,6 +1,6 @@
 (() => {
   /* 북·나레이션 자산 버전 — index.html ?v= 와 동일하게 유지 */
-  const CACHE_BUST = "b221";
+  const CACHE_BUST = "b227";
   const STORY_HUB = "/web/story/";
   const COVER_HOME = "/";
   const TURN_MS = 1320;
@@ -460,34 +460,22 @@
     }
     if (layer.pack === "tori") {
       const el = renderToriPack(layer, page);
-      if (opts.interactive && layer.draggable && opts.phone) {
-        el.dataset.draggable = "true";
-        setupDrag(el, opts.phone);
-      }
+      armLayerDrag(el, layer, opts);
       return el;
     }
     if (layer.pack === "banguli") {
       const el = renderBanguliPack(layer);
-      if (opts.interactive && layer.draggable && opts.phone) {
-        el.dataset.draggable = "true";
-        setupDrag(el, opts.phone);
-      }
+      armLayerDrag(el, layer, opts);
       return el;
     }
     if (layer.pack === "yeppeuni") {
       const el = renderYeppeuniPack(layer);
-      if (opts.interactive && layer.draggable && opts.phone) {
-        el.dataset.draggable = "true";
-        setupDrag(el, opts.phone);
-      }
+      armLayerDrag(el, layer, opts);
       return el;
     }
     if (layer.pack === "yoni") {
       const el = renderYoniPack(layer);
-      if (opts.interactive && layer.draggable && opts.phone) {
-        el.dataset.draggable = "true";
-        setupDrag(el, opts.phone);
-      }
+      armLayerDrag(el, layer, opts);
       return el;
     }
 
@@ -503,10 +491,7 @@
     el.style.zIndex = String(layer.z || 0);
     if (role !== "bg") applyPos(el, layer.pos);
     applyAnims(el, layer.anims);
-    if (opts.interactive && layer.draggable && opts.phone) {
-      el.dataset.draggable = "true";
-      setupDrag(el, opts.phone);
-    }
+    armLayerDrag(el, layer, opts);
     return el;
   }
 
@@ -617,6 +602,26 @@
     };
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
+  }
+
+  /** 드래그 가능 레이어 표시. interactive면 바로 핸들러, 아니면 넘김 후 enableDragIn */
+  function armLayerDrag(el, layer, opts) {
+    if (!el || !layer || !layer.draggable) return;
+    el.dataset.canDrag = "true";
+    if (!opts || !opts.interactive || !opts.phone) return;
+    if (el.dataset.draggable === "true") return;
+    el.dataset.draggable = "true";
+    setupDrag(el, opts.phone);
+  }
+
+  /** 미리 그려 둔 밑장에 드래그만 켠다(재마운트 없음). */
+  function enableDragIn(root, phone) {
+    if (!root || !phone) return;
+    root.querySelectorAll("[data-can-drag='true']").forEach((el) => {
+      if (el.dataset.draggable === "true") return;
+      el.dataset.draggable = "true";
+      setupDrag(el, phone);
+    });
   }
 
   function showError(phone, message, linkHref, linkLabel) {
@@ -1011,6 +1016,18 @@
     else delete slot.dataset.pageId;
   }
 
+  function slotShowsPage(slot, page) {
+    if (!slot) return false;
+    if (!page) return !slot.dataset.pageId;
+    return slot.dataset.pageId === page.id && !!slot.querySelector(".book-paper");
+  }
+
+  /** 이미 목적 쪽이면 다시 그리지 않음(넘김 후 깜빡임 방지). */
+  function ensureSlot(slot, page, folio, phone, mode) {
+    if (slotShowsPage(slot, page)) return;
+    paintSlot(slot, page, folio, false, phone, mode);
+  }
+
   /**
    * @param {BookPage[]} story
    * @param {number} focus
@@ -1241,15 +1258,33 @@
       }
     }
 
-    function commit(index, navOpts) {
+    /**
+     * @param {number} index
+     * @param {{ fromCue?: boolean }} [navOpts]
+     * @param {{ reusePaint?: boolean }} [paintOpts] 넘김 후 밑장 재사용(재마운트 생략)
+     */
+    function commit(index, navOpts, paintOpts) {
       focus = index;
-      paintStatic(focus);
+      if (paintOpts && paintOpts.reusePaint) {
+        const view = pagesFor(index);
+        const shown = view.right || view.left;
+        phone.dataset.page = shown ? shown.id : "";
+        enableDragIn(slotLeft, phone);
+        enableDragIn(slotRight, phone);
+      } else {
+        paintStatic(focus);
+      }
       announce(focus);
       const id = story[focus].id;
       setUrl(id);
       document.title = "토리와 친구들 — 토리 이야기";
-      if (narration && !(navOpts && navOpts.fromCue)) {
-        narration.syncToPage(id);
+      if (narration) {
+        if (navOpts && navOpts.fromCue) {
+          /* 큐로 넘긴 뒤에도 재생 유지(세그먼트 교체·페이지 턴 레이스 보정) */
+          if (typeof narration.playIfEnabled === "function") narration.playIfEnabled();
+        } else {
+          narration.syncToPage(id);
+        }
       }
       prefetchNeighborPages(story, focus);
     }
@@ -1338,6 +1373,8 @@
       sheet.className = `book-turn ${dir > 0 ? "is-forward" : "is-backward"}`;
       sheet.setAttribute("aria-hidden", "true");
       sheet.style.transition = "none";
+      /* 밑장 미리 그리기 동안 터치가 통과하지 않게 */
+      sheet.style.pointerEvents = "auto";
 
       /*
         펼침 넘김 = 실제 책장:
@@ -1382,8 +1419,9 @@
       void sheet.offsetWidth;
 
       /*
-        장이 덮는 쪽만 먼저 목적 내용으로 교체.
-        반대쪽은 장이 거의 덮을 때쯤 바꿔, 뒤집히는 뒷면과 맞춤.
+        목적 밑장을 넘김 중에 미리 그림(드래그는 아직 끔).
+        펼침: 장이 덮는 쪽 먼저, 반대쪽은 거의 덮일 때.
+        세로: 한 슬롯 전부 미리.
        */
       if (spreadMode) {
         if (dir > 0) {
@@ -1391,7 +1429,7 @@
         } else {
           paintSlot(slotLeft, to.left, to.leftFolio, false, phone, to.leftMode);
         }
-      } else if (dir > 0) {
+      } else {
         paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
       }
 
@@ -1422,17 +1460,15 @@
         window.clearTimeout(otherPaintTimer);
         otherPaintTimer = 0;
       }
-      /* 타이머가 안 불렸으면 반대쪽을 지금 확정 — 장 제거 전에 밑장을 맞춤 */
+      /* 빠진 밑장만 보충 — 이미 그린 쪽은 다시 그리지 않음 */
       if (spreadMode) {
-        if (dir > 0) {
-          paintSlot(slotLeft, to.left, to.leftFolio, false, phone, to.leftMode);
-        } else {
-          paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
-        }
+        ensureSlot(slotLeft, to.left, to.leftFolio, phone, to.leftMode);
+        ensureSlot(slotRight, to.right, to.rightFolio, phone, to.rightMode);
       } else {
-        paintSlot(slotRight, to.right, to.rightFolio, false, phone, to.rightMode);
+        ensureSlot(slotRight, to.right, to.rightFolio, phone, to.rightMode);
       }
-      commit(next, navOpts);
+      /* 재마운트 없이 드래그만 켜고 URL·나레이션 동기화 */
+      commit(next, navOpts, { reusePaint: true });
       /*
         3D 장에 opacity 페이드(is-settle)를 주면 일부 브라우저에서
         backface-visibility가 깨지며 이전 면(앞면)이 한 프레임 비친다.

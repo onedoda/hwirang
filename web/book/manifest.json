@@ -1,7 +1,7 @@
 {
   "id": "tori-friends",
   "title": "토리와 친구들",
-  "version": 7,
+  "version": 11,
   "entry": "p01",
   "hub": "/web/story/",
   "episodes": [
@@ -14,38 +14,27 @@
       "entry": "p01",
       "ready": true,
       "audio": {
-        "src": "./audio/ep1/narration.mp3",
-        "cues": [
-          { "t": 0, "page": "p01" },
-          { "t": 8, "page": "p02" },
-          { "t": 16, "page": "p03" },
-          { "t": 24, "page": "p04" },
-          { "t": 32, "page": "p05" },
-          { "t": 40, "page": "p06" },
-          { "t": 48, "page": "p07" },
-          { "t": 56, "page": "p08" },
-          { "t": 64, "page": "p09" },
-          { "t": 72, "page": "p10" },
-          { "t": 80, "page": "p11" },
-          { "t": 88, "page": "p12" }
-        ],
-        "en": {
-          "src": "./audio/ep1/narration-en.mp3",
-          "cues": [
-            { "t": 0, "page": "p01" },
-            { "t": 8, "page": "p02" },
-            { "t": 16, "page": "p03" },
-            { "t": 24, "page": "p04" },
-            { "t": 32, "page": "p05" },
-            { "t": 40, "page": "p06" },
-            { "t": 48, "page": "p07" },
-            { "t": 56, "page": "p08" },
-            { "t": 64, "page": "p09" },
-            { "t": 72, "page": "p10" },
-            { "t": 80, "page": "p11" },
-            { "t": 88, "page": "p12" }
-          ]
-        }
+        "ko": {
+          "title": { "src": "./audio/ep1/title.mp3", "page": "p01" },
+          "body": {
+            "src": "./audio/ep1/body.mp3",
+            "cues": [
+              { "t": 0, "page": "p02" },
+              { "t": 13.05, "page": "p03" },
+              { "t": 22.02, "page": "p04" },
+              { "t": 32.37, "page": "p05" },
+              { "t": 45.38, "page": "p06" },
+              { "t": 52.97, "page": "p07" },
+              { "t": 60.9, "page": "p08" },
+              { "t": 71.76, "page": "p09" },
+              { "t": 82.64, "page": "p10" },
+              { "t": 93.26, "page": "p11" },
+              { "t": 104.77, "page": "p12" }
+            ]
+          },
+          "end": { "src": "./audio/ep1/end.mp3", "page": "p25" }
+        },
+        "en": null
       }
     },
     {
@@ -57,38 +46,27 @@
       "entry": "p13",
       "ready": true,
       "audio": {
-        "src": "./audio/ep2/narration.mp3",
-        "cues": [
-          { "t": 0, "page": "p13" },
-          { "t": 8, "page": "p14" },
-          { "t": 16, "page": "p15" },
-          { "t": 24, "page": "p16" },
-          { "t": 32, "page": "p17" },
-          { "t": 40, "page": "p18" },
-          { "t": 48, "page": "p19" },
-          { "t": 56, "page": "p20" },
-          { "t": 64, "page": "p21" },
-          { "t": 72, "page": "p22" },
-          { "t": 80, "page": "p23" },
-          { "t": 88, "page": "p24" }
-        ],
-        "en": {
-          "src": "./audio/ep2/narration-en.mp3",
-          "cues": [
-            { "t": 0, "page": "p13" },
-            { "t": 8, "page": "p14" },
-            { "t": 16, "page": "p15" },
-            { "t": 24, "page": "p16" },
-            { "t": 32, "page": "p17" },
-            { "t": 40, "page": "p18" },
-            { "t": 48, "page": "p19" },
-            { "t": 56, "page": "p20" },
-            { "t": 64, "page": "p21" },
-            { "t": 72, "page": "p22" },
-            { "t": 80, "page": "p23" },
-            { "t": 88, "page": "p24" }
-          ]
-        }
+        "ko": {
+          "title": { "src": "./audio/ep2/title.mp3", "page": "p13" },
+          "body": {
+            "src": "./audio/ep2/body.mp3",
+            "cues": [
+              { "t": 0, "page": "p14" },
+              { "t": 7.74, "page": "p15" },
+              { "t": 16.1, "page": "p16" },
+              { "t": 23.75, "page": "p17" },
+              { "t": 33.65, "page": "p18" },
+              { "t": 39.77, "page": "p19" },
+              { "t": 48.72, "page": "p20" },
+              { "t": 59.68, "page": "p21" },
+              { "t": 69.2, "page": "p22" },
+              { "t": 79.29, "page": "p23" },
+              { "t": 86.14, "page": "p24" }
+            ]
+          },
+          "end": { "src": "./audio/ep2/end.mp3", "page": "p26" }
+        },
+        "en": null
       }
     },
     {

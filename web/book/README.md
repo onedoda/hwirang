@@ -21,9 +21,9 @@
 | 종류 | 경로 |
 |------|------|
 | 쪽 이미지 | `assets/ep{n}/{pageId}/` (예: `assets/ep1/p02/`) |
-| 나레이션 | `audio/ep{n}/narration.mp3`(한) · `narration-en.mp3`(영) |
+| 나레이션 | `audio/ep{n}/` — `title`·`body`·`end`(+`-en`) mp3 |
 | 페이지 JSON | `pages/{pageId}.json` — `assetBase`: `./assets/ep1/pXX/` · `text`/`textEn` |
-| 큐·메타 | `manifest.json` → `episodes[].audio` (+ `en`) |
+| 큐·메타 | `manifest.json` → `episodes[].audio.ko|en` (`title`/`body`/`end`) |
 
 나레이션·페이지 싱크는 **페이지 JSON이 아니라 manifest**에만 둔다.
 
@@ -34,32 +34,37 @@
 - 선호 언어: `localStorage` 키 `tori-book-lang` (`ko`|`en`)
 - 영어 오디오가 아직 없으면 캡션만 바뀌고 스피커는 「나레이션 준비 중」
 
-## 나레이션 (에피소드 단위 · 한/영)
+## 나레이션 (에피소드 · 한/영 · 3구간)
+
+구간: **타이틀(아이)** · **본문(엄마)** · **끝(아이)**. 언어마다 파일 3개.
 
 ```json
 "audio": {
-  "src": "./audio/ep1/narration.mp3",
-  "cues": [
-    { "t": 0, "page": "p01" },
-    { "t": 12.4, "page": "p02" }
-  ],
+  "ko": {
+    "title": { "src": "./audio/ep1/title.mp3", "page": "p01" },
+    "body": {
+      "src": "./audio/ep1/body.mp3",
+      "cues": [
+        { "t": 0, "page": "p02" },
+        { "t": 12.4, "page": "p03" }
+      ]
+    },
+    "end": { "src": "./audio/ep1/end.mp3", "page": "p25" }
+  },
   "en": {
-    "src": "./audio/ep1/narration-en.mp3",
-    "cues": [
-      { "t": 0, "page": "p01" },
-      { "t": 12.4, "page": "p02" }
-    ]
+    "title": { "src": "./audio/ep1/title-en.mp3", "page": "p01" },
+    "body": { "src": "./audio/ep1/body-en.mp3", "cues": [/* … */] },
+    "end": { "src": "./audio/ep1/end-en.mp3", "page": "p25" }
   }
 }
 ```
 
-- `src`/`cues` = 한국어(레거시 flat). `en` = 영어 트랙
-- `t`: 초(해당 언어 오디오 절대 시각)
-- 재생 중 큐에 도달하면 해당 쪽으로 넘김
-- 수동 넘김 시 그 쪽 큐 시각으로 시크
-- UI: 책 상단 왼쪽 집(표지) + 펼친 책(해당 에피소드 첫 장), 오른쪽 **가/A** + 스피커 on/off + 속도(0.75 / 1 / 1.25). 나레이션 선호 `tori-narration`, 언어 `tori-book-lang`
+- `body.cues[].t`: **본문 파일** 절대 시각(초). 타이틀·끝은 `page`만
+- 재생: 타이틀 끝 → 본문 → 본문 끝 → 끝 쪽 → 정지. 본문이 없으면 타이틀에서 정지, 끝은 끝 쪽에서 재생
+- 수동 넘김 시 해당 구간 파일로 바꾸고 그 쪽 큐로 시크
+- UI: 가/A + 스피커·속도. 선호 `tori-narration` · 언어 `tori-book-lang`
 - 엔진: `engine/narration.js` + `engine/book.js`
-- mp3가 없으면 컨트롤은 보이되 재생 불가 안내
+- 구간·언어는 준비된 것만 등록(`body` 생략·`en: null` 가능). 없으면 「나레이션 준비 중」
 
 자세한 제작법: [`audio/ep1/README.md`](./audio/ep1/README.md)
 

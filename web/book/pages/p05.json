@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "나가고 싶어",
   "text": "「박물관 밖으로 나가고 싶어!」 예쁜이가 말했어요. 「내가 문 비밀번호를 알고 있어! 내가 데려가 줄게」 토리가 말했어요.",
-  "caption": { "align": "sky-split" },
+  "caption": {
+    "align": "sky-split"
+  },
   "blank": false,
   "prev": "p04",
   "next": "p06",
@@ -14,18 +16,30 @@
       "src": "../../shared/prop_thought_meadow.png",
       "role": "prop",
       "z": 2,
-      "pos": { "left": 50, "top": 23, "width": 46 },
+      "pos": {
+        "left": 50,
+        "top": 23,
+        "width": 46
+      },
       "alt": "꽃밭에 나간 예쁜이 상상",
-      "anims": ["float-up"]
+      "anims": [
+        "float-up"
+      ]
     },
     {
       "id": "thoughtTrail",
       "src": "../../shared/prop_thought_trail.png",
       "role": "prop",
       "z": 4,
-      "pos": { "left": 46, "top": 41, "width": 9 },
+      "pos": {
+        "left": 46,
+        "top": 41,
+        "width": 9
+      },
       "alt": "생각 구름 꼬리",
-      "anims": ["float-up"]
+      "anims": [
+        "float-up"
+      ]
     },
     {
       "id": "yeppeuni",
@@ -33,8 +47,13 @@
       "variant": "wish",
       "role": "char",
       "z": 3,
-      "pos": { "left": -20, "top": 48, "width": 98 },
+      "pos": {
+        "left": -20,
+        "top": 48,
+        "width": 98
+      },
       "alt": "나가고 싶어하는 예쁜이"
     }
-  ]
+  ],
+  "textEn": "\"I want to go outside the museum!\" said Pretty. \"I know the door code! I'll take you,\" said Tori."
 }

@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "고악한 냄새",
   "text": "「으으… 냄새가 너무 고약해!」 토리가 훌쩍훌쩍 울었어요.",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "tone": "gloomy",
   "blank": false,
   "prev": "p15",
@@ -101,5 +103,6 @@
       },
       "alt": "눈물"
     }
-  ]
+  ],
+  "textEn": "\"Ugh… it smells so awful!\" Tori cried sniff-sniff."
 }

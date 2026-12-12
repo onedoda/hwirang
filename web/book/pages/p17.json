@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "요니 등장",
   "text": "그때, 요니가 꿈틀꿈틀 지나가다 토리를 봤어요. 「토리야, 왜 울고 있어?」",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p16",
   "next": "p18",
@@ -94,5 +96,6 @@
       },
       "alt": "눈물"
     }
-  ]
+  ],
+  "textEn": "Just then, Yoni came by wriggle-wriggle and saw Tori. \"Tori, why are you crying?\""
 }

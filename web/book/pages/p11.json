@@ -8,15 +8,26 @@
   "next": "p12",
   "assetBase": "./assets/ep1/p11/",
   "layers": [
-    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
     {
       "id": "yeppeuni",
       "pack": "yeppeuni",
       "variant": "happy",
       "role": "char",
       "z": 2,
-      "pos": { "left": 10, "top": 52, "width": 42 },
-      "anims": ["breathe"],
+      "pos": {
+        "left": 10,
+        "top": 52,
+        "width": 42
+      },
+      "anims": [
+        "breathe"
+      ],
       "alt": "박물관을 보는 예쁜이"
     },
     {
@@ -25,9 +36,16 @@
       "variant": "happy",
       "role": "char",
       "z": 3,
-      "pos": { "left": 52, "top": 56, "width": 34 },
-      "anims": ["breathe"],
+      "pos": {
+        "left": 52,
+        "top": 56,
+        "width": 34
+      },
+      "anims": [
+        "breathe"
+      ],
       "alt": "박물관을 보는 토리"
     }
-  ]
+  ],
+  "textEn": "\"Pretty! Did you dance well? Let's go back to the museum together.\" Tori took Pretty back to the museum."
 }

@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "꽃향기를 줄게",
   "text": "「걱정마, 내 꽃향기를 너에게 줄게!」 요니가 빙긋 말했어요.",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p18",
   "next": "p20",
@@ -73,5 +75,6 @@
       },
       "alt": "토리"
     }
-  ]
+  ],
+  "textEn": "\"Don't worry—I'll give you my flower scent!\" Yoni said with a smile."
 }

@@ -3,20 +3,31 @@
   "kind": "scene",
   "title": "첫 바깥",
   "text": "「밖에 나온 건 처음이야… 너무 무섭다.」",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p06",
   "next": "p08",
   "assetBase": "./assets/ep1/p07/",
   "layers": [
-    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
     {
       "id": "yeppeuni",
       "pack": "yeppeuni",
       "variant": "scared",
       "role": "char",
       "z": 2,
-      "pos": { "left": 22, "top": 48, "width": 42 },
+      "pos": {
+        "left": 22,
+        "top": 48,
+        "width": 42
+      },
       "alt": "예쁜이"
     },
     {
@@ -25,8 +36,13 @@
       "variant": "comfort",
       "role": "char",
       "z": 3,
-      "pos": { "left": 52, "top": 54, "width": 34 },
+      "pos": {
+        "left": 52,
+        "top": 54,
+        "width": 34
+      },
       "alt": "토리"
     }
-  ]
+  ],
+  "textEn": "\"It's my first time outside… I'm so scared.\""
 }

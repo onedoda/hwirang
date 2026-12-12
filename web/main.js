@@ -1611,9 +1611,77 @@
     }
   }
 
+  /**
+   * img 로드(+가능하면 decode) 대기. src 비어 있으면 즉시 통과.
+   * @param {HTMLImageElement|null} img
+   * @param {number} [timeoutMs]
+   */
+  function waitImageReady(img, timeoutMs) {
+    return new Promise((resolve) => {
+      if (!img) {
+        resolve();
+        return;
+      }
+      const src = img.getAttribute("src") || "";
+      if (!src) {
+        resolve();
+        return;
+      }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve();
+      };
+      const afterLoad = () => {
+        if (typeof img.decode === "function") {
+          img.decode().then(finish, finish);
+        } else {
+          finish();
+        }
+      };
+      if (img.complete && img.naturalWidth > 0) {
+        afterLoad();
+        return;
+      }
+      img.addEventListener("load", afterLoad, { once: true });
+      img.addEventListener("error", finish, { once: true });
+      window.setTimeout(finish, timeoutMs || 7000);
+    });
+  }
+
+  /**
+   * 표지 장면 이미지를 모은 뒤 한꺼번에 보여 준다.
+   * @param {HTMLElement} phone
+   * @returns {Promise<void>}
+   */
+  function revealCoverWhenReady(phone) {
+    if (!phone) return Promise.resolve();
+    phone.classList.add("is-booting");
+    phone.classList.remove("is-ready");
+    const skip = /favicon|icon-\d+/i;
+    const imgs = Array.prototype.slice
+      .call(phone.querySelectorAll("img"))
+      .filter((img) => {
+        const src = img.getAttribute("src") || "";
+        return !!src && !skip.test(src);
+      });
+    return Promise.all(imgs.map((img) => waitImageReady(img, 7000))).then(() => {
+      return new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          phone.classList.add("is-revealing", "is-ready");
+          phone.classList.remove("is-booting");
+          window.setTimeout(() => phone.classList.remove("is-revealing"), 380);
+          resolve();
+        });
+      });
+    });
+  }
+
   function init() {
     markStandalone();
     ensurePhoneFrame();
+    const phone = document.getElementById("cover");
     try {
       if (window.ToriTitleAnim) {
         ToriTitleAnim.mount("#titleMount", { assetBase: resolveTitleAssetBase() });
@@ -1630,8 +1698,10 @@
     setupCharDrag(sfx, coach);
     setupCoverMenu(sfx, coach);
     setupShortcutInstall(sfx, coach);
-    // 첫 페인트·애니가 안정된 뒤 힌트
-    setTimeout(() => coach.start(false), 900);
+    revealCoverWhenReady(phone).then(() => {
+      // 장면이 한꺼번에 뜬 뒤 힌트
+      window.setTimeout(() => coach.start(false), 420);
+    });
   }
 
   if (document.readyState === "loading") {

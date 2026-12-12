@@ -8,14 +8,23 @@
   "next": "p25",
   "assetBase": "./assets/ep1/p12/",
   "layers": [
-    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
     {
       "id": "yeppeuni",
       "pack": "yeppeuni",
       "variant": "dance",
       "role": "char",
       "z": 2,
-      "pos": { "left": 34, "top": 38, "width": 44 },
+      "pos": {
+        "left": 34,
+        "top": 38,
+        "width": 44
+      },
       "alt": "예쁜이"
     },
     {
@@ -24,8 +33,13 @@
       "variant": "cheer",
       "role": "char",
       "z": 3,
-      "pos": { "left": 6, "top": 56, "width": 30 },
+      "pos": {
+        "left": 6,
+        "top": 56,
+        "width": 30
+      },
       "alt": "토리"
     }
-  ]
+  ],
+  "textEn": "From that day on, whenever Tori helped, Pretty often danced on stage."
 }

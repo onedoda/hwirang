@@ -21,13 +21,20 @@
 | 종류 | 경로 |
 |------|------|
 | 쪽 이미지 | `assets/ep{n}/{pageId}/` (예: `assets/ep1/p02/`) |
-| 나레이션 | `audio/ep{n}/narration.mp3` (화당 1파일) |
-| 페이지 JSON | `pages/{pageId}.json` — `assetBase`: `./assets/ep1/pXX/` |
-| 큐·메타 | `manifest.json` → `episodes[].audio` |
+| 나레이션 | `audio/ep{n}/narration.mp3`(한) · `narration-en.mp3`(영) |
+| 페이지 JSON | `pages/{pageId}.json` — `assetBase`: `./assets/ep1/pXX/` · `text`/`textEn` |
+| 큐·메타 | `manifest.json` → `episodes[].audio` (+ `en`) |
 
 나레이션·페이지 싱크는 **페이지 JSON이 아니라 manifest**에만 둔다.
 
-## 나레이션 (에피소드 단위)
+## 한/영 전환 (확정)
+
+- UI: 책 상단 오른쪽 **「가/A」** 버튼(음성 버튼 왼쪽) → 캡션·제목·나레이션 트랙 전환
+- 캡션: `pages/{id}.json`의 `text`(한) / `textEn`(영). 제목 쪽은 `heading.lines` / `heading.linesEn`
+- 선호 언어: `localStorage` 키 `tori-book-lang` (`ko`|`en`)
+- 영어 오디오가 아직 없으면 캡션만 바뀌고 스피커는 「나레이션 준비 중」
+
+## 나레이션 (에피소드 단위 · 한/영)
 
 ```json
 "audio": {
@@ -35,14 +42,22 @@
   "cues": [
     { "t": 0, "page": "p01" },
     { "t": 12.4, "page": "p02" }
-  ]
+  ],
+  "en": {
+    "src": "./audio/ep1/narration-en.mp3",
+    "cues": [
+      { "t": 0, "page": "p01" },
+      { "t": 12.4, "page": "p02" }
+    ]
+  }
 }
 ```
 
-- `t`: 초(에피소드 오디오 절대 시각)
+- `src`/`cues` = 한국어(레거시 flat). `en` = 영어 트랙
+- `t`: 초(해당 언어 오디오 절대 시각)
 - 재생 중 큐에 도달하면 해당 쪽으로 넘김
 - 수동 넘김 시 그 쪽 큐 시각으로 시크
-- UI: 책 상단 왼쪽 집(표지) + 펼친 책(해당 에피소드 첫 장), 오른쪽 스피커 on/off + 속도(0.75 / 1 / 1.25). 나레이션 선호는 `localStorage` (`tori-narration`)
+- UI: 책 상단 왼쪽 집(표지) + 펼친 책(해당 에피소드 첫 장), 오른쪽 **가/A** + 스피커 on/off + 속도(0.75 / 1 / 1.25). 나레이션 선호 `tori-narration`, 언어 `tori-book-lang`
 - 엔진: `engine/narration.js` + `engine/book.js`
 - mp3가 없으면 컨트롤은 보이되 재생 불가 안내
 
@@ -64,8 +79,9 @@
 |------|------|
 | `id` | 파일명과 동일 |
 | `kind` | `scene` \| `custom` |
-| `text` | 캡션 문장 (상자 프레임 없음 · `.book-caption` 흰 윤곽). 의성어는 꽃무늬 핑크, 의태어는 꽃무늬 하늘색, 글자 위 점(`.book-sound`). `caption.align`: `bottom`(기본) / `sky` / `sky-left` / `sky-split` |
-| `caption` | 선택. `{ "align": "sky" }` 하늘 · `sky-left` 좌상단 · `sky-split` 은 전체 `text`를 가로 폭에 맞춰 위 2줄 채운 뒤 나머지는 왼쪽. 필요 시 `full`/`left`로 수동 지정 |
+| `text` / `textEn` | 캡션 문장 한/영 (상자 프레임 없음 · `.book-caption` 흰 윤곽). 의성어는 꽃무늬 핑크, 의태어는 꽃무늬 하늘색, 글자 위 점(`.book-sound`). `caption.align`: `bottom`(기본) / `sky` / `sky-left` / `sky-split` |
+| `heading.lines` / `linesEn` | 제목 쪽 한/영 줄 |
+| `caption` | 선택. `{ "align": "sky" }` 하늘 · `sky-left` 좌상단 · `sky-split` 은 전체 `text`/`textEn`을 가로 폭에 맞춰 위 2줄 채운 뒤 나머지는 왼쪽. 필요 시 `full`/`left`(·`fullEn`/`leftEn`)로 수동 지정 |
 | `prev` / `next` | 인접 페이지 id (`cover`는 `/`로 이동, `story`는 편 허브) |
 | `assetBase` | `./assets/ep{n}/{id}/` |
 | `layers[]` | `src`, `role`(bg/char/prop), `pos`, `anims`, `draggable`, `sfx`, `z`, `pack`, `effect`(`spike-burst`=다색 뾰족구름 확산) |

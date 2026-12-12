@@ -8,15 +8,25 @@
   "next": "p11",
   "assetBase": "./assets/ep1/p10/",
   "layers": [
-    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
     {
       "id": "yeppeuni",
       "pack": "yeppeuni",
       "variant": "dance",
       "role": "char",
       "z": 2,
-      "pos": { "left": 28, "top": 40, "width": 46 },
+      "pos": {
+        "left": 28,
+        "top": 40,
+        "width": 46
+      },
       "alt": "춤추는 예쁜이"
     }
-  ]
+  ],
+  "textEn": "On stage, Pretty danced happily—Boom! Spin! Sparkle-sparkle!"
 }

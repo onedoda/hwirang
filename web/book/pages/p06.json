@@ -3,12 +3,20 @@
   "kind": "scene",
   "title": "문 열기",
   "text": "비밀번호를 삐! 삐! 삐! 박물관 문이 스르륵 열렸어요.",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p05",
   "next": "p07",
   "assetBase": "./assets/ep1/p06/",
   "layers": [
-    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 }
-  ]
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    }
+  ],
+  "textEn": "Beep! Beep! Beep! went the code, and the museum door slid open—whoosh."
 }

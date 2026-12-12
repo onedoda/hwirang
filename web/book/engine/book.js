@@ -1,10 +1,38 @@
 (() => {
   /* 북·나레이션 자산 버전 — index.html ?v= 와 동일하게 유지 */
-  const CACHE_BUST = "b217";
+  const CACHE_BUST = "b220";
   const STORY_HUB = "/web/story/";
   const COVER_HOME = "/";
   const TURN_MS = 1320;
   const SETTLE_MS = 220;
+  const LANG_STORAGE_KEY = "tori-book-lang";
+  /** @type {Set<string>} */
+  const warmedUrls = new Set();
+
+  /** @type {"ko"|"en"} */
+  let bookLang = loadBookLang();
+
+  function loadBookLang() {
+    try {
+      const raw = localStorage.getItem(LANG_STORAGE_KEY);
+      if (raw === "en" || raw === "ko") return raw;
+    } catch (_) { /* ignore */ }
+    return "ko";
+  }
+
+  function saveBookLang(lang) {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang === "en" ? "en" : "ko");
+    } catch (_) { /* ignore */ }
+  }
+
+  function setBookLang(lang) {
+    bookLang = lang === "en" ? "en" : "ko";
+    saveBookLang(bookLang);
+    try {
+      document.documentElement.lang = bookLang === "en" ? "en" : "ko";
+    } catch (_) { /* ignore */ }
+  }
 
   /* 이전(b34) 질감 복귀 + 채움만 조금 더 */
   const CRAYON_FILTER_SVG = `
@@ -42,7 +70,7 @@
     document.body.insertAdjacentHTML("afterbegin", CRAYON_FILTER_SVG);
   }
 
-  /** @typedef {{ id: string, kind: "custom"|"scene", title?: string, url?: string, text?: string, prev?: string|null, next?: string|null, assetBase?: string, layers?: Array<any>, caption?: any, blank?: boolean }} BookPage */
+  /** @typedef {{ id: string, kind: "custom"|"scene", title?: string, text?: string, textEn?: string, prev?: string|null, next?: string|null, assetBase?: string, layers?: Array<any>, caption?: any, heading?: any, blank?: boolean }} BookPage */
 
   function qs(name) {
     return new URLSearchParams(location.search).get(name);
@@ -85,6 +113,86 @@
     const base = new URL(`${pack}/assets/`, new URL("../anims/", BOOK_BASE).href).href;
     const joined = new URL(file, base).href;
     return `${joined}${joined.includes("?") ? "&" : "?"}v=${CACHE_BUST}`;
+  }
+
+  /**
+   * 페이지 레이어가 쓸 이미지 URL 목록 (렌더와 동일 규칙, 화질 변경 없음).
+   * @param {BookPage|null|undefined} page
+   * @returns {string[]}
+   */
+  function collectPageImageUrls(page) {
+    if (!page || !Array.isArray(page.layers)) return [];
+    /** @type {string[]} */
+    const urls = [];
+    const add = (url) => {
+      if (url) urls.push(url);
+    };
+
+    page.layers.forEach((layer) => {
+      if (!layer || layer.effect === "spike-burst") return;
+
+      if (layer.pack === "tori") {
+        const variant = layer.variant || layer.pose || null;
+        add(toriFaceSrc(layer, page, variant));
+        add(packAsset("tori", "layer_tori_ear_l.png"));
+        add(packAsset("tori", "layer_tori_ear_r.png"));
+        return;
+      }
+      if (layer.pack === "banguli") {
+        add(packAsset("banguli", "layer_banguli.png"));
+        add(packAsset("banguli", "layer_banguli_crown.png"));
+        return;
+      }
+      if (layer.pack === "yeppeuni") {
+        const variant = layer.variant || layer.pose || null;
+        if (variant === "dance") {
+          add(packAsset("yeppeuni", "layer_yeppeuni_dance.png"));
+          add(packAsset("yeppeuni", "layer_yeppeuni_sparkle.png"));
+        } else if (variant) {
+          add(packAsset("yeppeuni-expr", `layer_yeppeuni_${variant}.png`));
+        } else {
+          add(packAsset("yeppeuni", "layer_yeppeuni.png"));
+        }
+        return;
+      }
+      if (layer.pack === "yoni") {
+        add(packAsset("yoni", "layer_yoni.png"));
+        add(packAsset("yoni", "layer_yoni_wink.png"));
+        return;
+      }
+      if (layer.src) add(assetUrl(page, layer.src));
+    });
+
+    return urls;
+  }
+
+  /** @param {string} url */
+  function warmUrl(url) {
+    if (!url || warmedUrls.has(url)) return;
+    warmedUrls.add(url);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  }
+
+  /**
+   * 이웃 쪽 이미지를 idle에 미리 받아 넘김 체감을 줄인다.
+   * @param {BookPage[]} story
+   * @param {number} index
+   */
+  function prefetchNeighborPages(story, index) {
+    if (!Array.isArray(story) || !story.length) return;
+    const run = () => {
+      [index + 1, index - 1, index + 2].forEach((i) => {
+        if (i < 0 || i >= story.length) return;
+        collectPageImageUrls(story[i]).forEach(warmUrl);
+      });
+    };
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(run, { timeout: 1800 });
+    } else {
+      window.setTimeout(run, 280);
+    }
   }
 
   function applyPos(el, pos) {
@@ -402,6 +510,18 @@
     return el;
   }
 
+  function headingLines(heading) {
+    if (!heading) return [];
+    if (typeof heading === "string") return [heading];
+    if (bookLang === "en" && Array.isArray(heading.linesEn) && heading.linesEn.length) {
+      return heading.linesEn.map((line) => String(line));
+    }
+    if (Array.isArray(heading.lines)) return heading.lines.map((line) => String(line));
+    if (Array.isArray(heading.title)) return heading.title.map((line) => String(line));
+    if (heading.title) return [String(heading.title)];
+    return [];
+  }
+
   function renderHeading(heading) {
     if (!heading) return null;
     const box = document.createElement("div");
@@ -421,13 +541,7 @@
       ep.textContent = heading.eyebrow;
       box.appendChild(ep);
     }
-    const lines = Array.isArray(heading.lines)
-      ? heading.lines
-      : Array.isArray(heading.title)
-        ? heading.title
-        : heading.title
-          ? [heading.title]
-          : [];
+    const lines = headingLines(heading);
     if (lines.length) {
       const title = document.createElement("h1");
       title.className = "book-heading-title";
@@ -555,7 +669,7 @@
 
   /**
    * 본문 캡션의 의성어(ono)·의태어(mimo). 긴 말부터 맞춰 짧은 말이 앞부분을 가로채지 않게 한다.
-   * 「으으」는 강조하지 않는다.
+   * 「으으」는 강조하지 않는다. 영어 캡션도 같은 규칙(대소문자 무시).
    */
   const SOUND_KIND = [
     ["훌쩍훌쩍", "ono"],
@@ -574,9 +688,25 @@
     ["쿵", "ono"],
     ["푹", "ono"],
     ["삐", "ono"],
+    ["Sparkle-sparkle", "mimo"],
+    ["wriggle-wriggle", "mimo"],
+    ["bubble-bubble", "mimo"],
+    ["hop-hop-hop", "mimo"],
+    ["sniff-sniff", "ono"],
+    ["soft-soft", "mimo"],
+    ["puff-puff", "mimo"],
+    ["Boing", "mimo"],
+    ["Beep", "ono"],
+    ["Boom", "ono"],
+    ["Spin", "mimo"],
+    ["Plop", "ono"],
+    ["whoosh", "ono"],
+    ["Yum", "mimo"],
   ];
-  const SOUND_RE = new RegExp(SOUND_KIND.map((pair) => pair[0]).join("|"), "g");
-  const SOUND_CLASS = Object.fromEntries(SOUND_KIND);
+  const SOUND_RE = new RegExp(SOUND_KIND.map((pair) => pair[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gi");
+  const SOUND_CLASS = Object.fromEntries(
+    SOUND_KIND.map(([word, kind]) => [word.toLowerCase(), kind])
+  );
 
   function appendCaptionRuns(parent, text) {
     const source = String(text || "");
@@ -588,7 +718,8 @@
         parent.appendChild(document.createTextNode(source.slice(cursor, match.index)));
       }
       const word = document.createElement("span");
-      word.className = `book-sound is-${SOUND_CLASS[match[0]]}`;
+      const kind = SOUND_CLASS[match[0].toLowerCase()] || "mimo";
+      word.className = `book-sound is-${kind}`;
       for (const ch of match[0]) {
         const mark = document.createElement("span");
         mark.className = "book-sound-ch";
@@ -608,16 +739,29 @@
     appendCaptionRuns(el, text);
   }
 
+  function pageBodyText(page) {
+    if (!page) return "";
+    if (bookLang === "en") {
+      const en = String(page.textEn || "").trim();
+      if (en) return en;
+    }
+    return String(page.text || "").trim();
+  }
+
   function captionText(page) {
     if (!page) return "";
     const cap = page.caption || null;
     if (cap && cap.align === "sky-split") {
-      const full = Array.isArray(cap.full) ? cap.full.join(" ") : String(cap.full || "");
-      const left = Array.isArray(cap.left) ? cap.left.join(" ") : String(cap.left || "");
+      const fullKey = bookLang === "en" && (cap.fullEn != null) ? "fullEn" : "full";
+      const leftKey = bookLang === "en" && (cap.leftEn != null) ? "leftEn" : "left";
+      const fullRaw = cap[fullKey];
+      const leftRaw = cap[leftKey];
+      const full = Array.isArray(fullRaw) ? fullRaw.join(" ") : String(fullRaw || "");
+      const left = Array.isArray(leftRaw) ? leftRaw.join(" ") : String(leftRaw || "");
       const joined = [full, left].map((part) => String(part).trim()).filter(Boolean).join(" ");
       if (joined) return joined;
     }
-    return String(page.text || "").trim();
+    return pageBodyText(page);
   }
 
   const skySplitText = new WeakMap();
@@ -780,7 +924,7 @@
           paper.appendChild(cap);
         }
       }
-    } else if (!isEndPage && showCaption && (page.text || (page.caption && page.caption.align === "sky-split"))) {
+    } else if (!isEndPage && showCaption && (pageBodyText(page) || (page.caption && page.caption.align === "sky-split"))) {
       const align = page.caption && page.caption.align;
       if (align === "sky-split") {
         const wrap = document.createElement("div");
@@ -796,8 +940,13 @@
         wrap.appendChild(stack);
         paper.appendChild(wrap);
 
-        const explicitFull = page.caption && page.caption.full;
-        const explicitLeft = page.caption && page.caption.left;
+        const useEn = bookLang === "en";
+        const explicitFull = page.caption && (useEn && page.caption.fullEn != null
+          ? page.caption.fullEn
+          : page.caption.full);
+        const explicitLeft = page.caption && (useEn && page.caption.leftEn != null
+          ? page.caption.leftEn
+          : page.caption.left);
         const hasExplicit =
           (Array.isArray(explicitFull) && explicitFull.length) ||
           typeof explicitFull === "string" ||
@@ -822,7 +971,7 @@
             left.remove();
           }
         } else {
-          layoutSkySplitCaption(wrap, String(page.text || ""));
+          layoutSkySplitCaption(wrap, pageBodyText(page));
         }
       } else {
         const cap = document.createElement("p");
@@ -833,7 +982,7 @@
           : sky
             ? "book-caption is-caption-sky"
             : "book-caption";
-        fillCaption(cap, page.text);
+        fillCaption(cap, pageBodyText(page));
         paper.appendChild(cap);
       }
     }
@@ -944,6 +1093,7 @@
       narration = window.ToriNarration.create({
         bookBase: BOOK_BASE,
         audio: opts && opts.audio ? opts.audio : null,
+        lang: bookLang,
         onPageCue: (pageId) => {
           if (busy || cueNav) return false;
           const index = storyIndexOf(story, pageId);
@@ -958,6 +1108,39 @@
       });
       narration.mountControls(shell);
     }
+
+    const audioBar = shell.querySelector(".book-audio");
+    const langBtn = document.createElement("button");
+    langBtn.type = "button";
+    langBtn.className = "book-lang-toggle";
+    langBtn.innerHTML =
+      '<span class="book-lang-ko" aria-hidden="true">가</span>' +
+      '<span class="book-lang-slash" aria-hidden="true">/</span>' +
+      '<span class="book-lang-en" aria-hidden="true">A</span>';
+    function syncLangBtn() {
+      langBtn.classList.toggle("is-en", bookLang === "en");
+      langBtn.setAttribute(
+        "aria-label",
+        bookLang === "en" ? "Switch to Korean" : "영어로 바꾸기"
+      );
+      langBtn.setAttribute("aria-pressed", bookLang === "en" ? "true" : "false");
+      langBtn.title = bookLang === "en" ? "한국어" : "English";
+    }
+    syncLangBtn();
+    langBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = bookLang === "en" ? "ko" : "en";
+      setBookLang(next);
+      syncLangBtn();
+      paintStatic(focus);
+      announce(focus);
+      if (narration && typeof narration.setLang === "function") {
+        narration.setLang(bookLang, story[focus] ? story[focus].id : "");
+      }
+    });
+    if (audioBar) audioBar.insertBefore(langBtn, audioBar.firstChild);
+    else shell.appendChild(langBtn);
 
     home.addEventListener("click", () => {
       if (narration) narration.pause();
@@ -984,9 +1167,22 @@
         phone.style.width = `${Math.round(width)}px`;
         phone.style.height = `${Math.round(height)}px`;
       } else {
-        /* 세로·바로가기: 초록 겉표지 없음. 세로 높이 우선 cover(9:16) */
-        const width = Math.max(vw || 360, ((vh || 640) * 9) / 16);
-        const height = Math.max(vh || 640, ((vw || 360) * 16) / 9);
+        /*
+          세로·바로가기: 9:16을 뷰포트 안에 맞춤.
+          - 화면이 9:16보다 길면 높이 cover(좌우만 살짝 크롭, 레터박스 없음)
+          - 화면이 더 짧/넓으면 contain(전체가 보이게 — 하단 잘림 방지)
+        */
+        const viewW = vw || 360;
+        const viewH = vh || 640;
+        let width;
+        let height;
+        if (viewW / viewH <= 9 / 16) {
+          height = viewH;
+          width = (viewH * 9) / 16;
+        } else {
+          width = Math.min(viewW, (viewH * 9) / 16);
+          height = (width * 16) / 9;
+        }
         phone.style.width = `${Math.max(1, Math.round(width))}px`;
         phone.style.height = `${Math.max(1, Math.round(height))}px`;
       }
@@ -1066,6 +1262,7 @@
       if (narration && !(navOpts && navOpts.fromCue)) {
         narration.syncToPage(id);
       }
+      prefetchNeighborPages(story, focus);
     }
 
     /**
@@ -1317,6 +1514,7 @@
       announce(focus);
       syncEdges();
       if (narration) narration.syncToPage(story[focus].id);
+      prefetchNeighborPages(story, focus);
     });
 
     const onResize = () => {
@@ -1341,6 +1539,9 @@
     setUrl(story[focus].id);
     document.title = "토리와 친구들 — 토리 이야기";
     if (narration) narration.syncToPage(story[focus].id);
+    /* 현재·이웃 쪽 이미지 프리페치 (원본 그대로 캐시만) */
+    collectPageImageUrls(story[focus]).forEach(warmUrl);
+    prefetchNeighborPages(story, focus);
   }
 
   /**
@@ -1444,6 +1645,7 @@
 
   async function init() {
     markStandalone();
+    setBookLang(bookLang);
     const phone = document.getElementById("book");
     if (!phone) return;
     ensureCrayonFilter();
@@ -1495,7 +1697,7 @@
     renderScene(phone, page);
   }
 
-  window.ToriBook = { init, loadPage, hrefFor, CACHE_BUST, wantsSpread };
+  window.ToriBook = { init, loadPage, hrefFor, CACHE_BUST, wantsSpread, getLang: () => bookLang };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

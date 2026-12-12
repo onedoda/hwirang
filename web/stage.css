@@ -64,6 +64,9 @@ body {
 /*
   세로 폰(9:16보다 김): 높이 기준으로 꽉 채움(cover).
   아래 검은 레터박스 제거 — 좌우는 살짝 잘릴 수 있음.
+  주의: body가 overflow:hidden + place-items:center 이면, 스테이지가
+  뷰포트보다 클 때 safe-center가 start로 떨어져 우측·하단만 잘린다.
+  fixed+translate로 항상 화면 중앙 기준 크롭.
 */
 @media (max-width: 699px) and (max-aspect-ratio: 10 / 16) {
   :root {
@@ -75,6 +78,10 @@ body {
   .phone {
     max-width: none;
     max-height: none;
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
   }
 }
 

@@ -8,14 +8,23 @@
   "next": "p03",
   "assetBase": "./assets/ep1/p02/",
   "layers": [
-    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
     {
       "id": "yeppeuni",
       "pack": "yeppeuni",
       "variant": "dance",
       "role": "char",
       "z": 2,
-      "pos": { "left": 42, "top": 38, "width": 46 },
+      "pos": {
+        "left": 42,
+        "top": 38,
+        "width": 46
+      },
       "alt": "춤추는 사자 예쁜이"
     },
     {
@@ -23,18 +32,31 @@
       "src": "../../shared/prop_scurry_feet.png",
       "role": "prop",
       "z": 3,
-      "pos": { "left": 30, "top": 79, "width": 16 },
+      "pos": {
+        "left": 30,
+        "top": 79,
+        "width": 16
+      },
       "alt": "지나간 먼지와 속도선",
-      "anims": ["scurry"]
+      "anims": [
+        "scurry"
+      ]
     },
     {
       "id": "tori",
       "pack": "tori",
       "role": "char",
       "z": 4,
-      "pos": { "left": 2, "top": 60, "width": 28 },
+      "pos": {
+        "left": 2,
+        "top": 60,
+        "width": 28
+      },
       "alt": "못 보고 지나치는 토리",
-      "anims": ["bounce-walk"]
+      "anims": [
+        "bounce-walk"
+      ]
     }
-  ]
+  ],
+  "textEn": "At the museum, a lion was dancing—Boing! Sparkle-sparkle! But Tori walked right past without seeing."
 }

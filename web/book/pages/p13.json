@@ -9,8 +9,13 @@
   "next": "p14",
   "assetBase": "./assets/ep2/p13/",
   "heading": {
-    "lines": ["요니의 꽃향기"],
-    "top": 18
+    "lines": [
+      "요니의 꽃향기"
+    ],
+    "top": 18,
+    "linesEn": [
+      "Yoni's Flower Scent"
+    ]
   },
   "layers": [
     {
@@ -325,5 +330,6 @@
       ],
       "alt": ""
     }
-  ]
+  ],
+  "textEn": ""
 }

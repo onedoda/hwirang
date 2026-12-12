@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "은행 밟음",
   "text": "그런데— 푹! 아이쿠! 그만 은행을 밟고 말았어요.",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p14",
   "next": "p16",
@@ -94,5 +96,6 @@
       },
       "alt": "놀란 토리"
     }
-  ]
+  ],
+  "textEn": "Then—Plop! Oh no! She stepped on a ginkgo fruit."
 }

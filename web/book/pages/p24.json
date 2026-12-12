@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "결말",
   "text": "그날부터 토리 발은 솔솔 향기롭고, 요니 몸엔 꽃무늬가 방울방울. 우린 친구니까!",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p23",
   "next": "p26",
@@ -119,5 +121,6 @@
       ],
       "alt": "하트"
     }
-  ]
+  ],
+  "textEn": "From that day on, Tori's feet smelled soft-soft sweet, and Yoni's body had flower patterns bubble-bubble. Because we're friends!"
 }

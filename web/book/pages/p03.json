@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "발견",
   "text": "「어? …어어?」 토리가 사자를 발견했어요.",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p02",
   "next": "p04",
@@ -15,7 +17,11 @@
       "variant": "dance",
       "role": "char",
       "z": 1,
-      "pos": { "left": 52, "top": 30, "width": 46 },
+      "pos": {
+        "left": 52,
+        "top": 30,
+        "width": 46
+      },
       "alt": "춤추는 예쁜이"
     },
     {
@@ -25,7 +31,11 @@
       "role": "char",
       "z": 3,
       "earsZ": 2,
-      "pos": { "left": -25, "top": 51, "width": 96 },
+      "pos": {
+        "left": -25,
+        "top": 51,
+        "width": 96
+      },
       "alt": "사자를 발견하는 토리 뒷모습"
     },
     {
@@ -33,8 +43,15 @@
       "src": "../../shared/prop_sweat_drop.png",
       "role": "prop",
       "z": 5,
-      "pos": { "left": 40, "top": 58, "width": 8 },
-      "anims": ["sweat-drip", "sweat-d1"],
+      "pos": {
+        "left": 40,
+        "top": 58,
+        "width": 8
+      },
+      "anims": [
+        "sweat-drip",
+        "sweat-d1"
+      ],
       "alt": "당황한 땀방울"
     },
     {
@@ -42,8 +59,15 @@
       "src": "../../shared/prop_sweat_drop.png",
       "role": "prop",
       "z": 5,
-      "pos": { "left": 48, "top": 61, "width": 6 },
-      "anims": ["sweat-drip", "sweat-d2"],
+      "pos": {
+        "left": 48,
+        "top": 61,
+        "width": 6
+      },
+      "anims": [
+        "sweat-drip",
+        "sweat-d2"
+      ],
       "alt": "당황한 땀방울"
     },
     {
@@ -51,9 +75,17 @@
       "src": "../../shared/prop_sweat_drop.png",
       "role": "prop",
       "z": 5,
-      "pos": { "left": 34, "top": 62, "width": 5 },
-      "anims": ["sweat-drip", "sweat-d3"],
+      "pos": {
+        "left": 34,
+        "top": 62,
+        "width": 5
+      },
+      "anims": [
+        "sweat-drip",
+        "sweat-d3"
+      ],
       "alt": "당황한 땀방울"
     }
-  ]
+  ],
+  "textEn": "\"Huh? …Huh-huh?\" Tori spotted the lion."
 }

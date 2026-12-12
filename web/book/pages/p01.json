@@ -8,19 +8,34 @@
   "next": "p02",
   "assetBase": "./assets/ep1/p01/",
   "heading": {
-    "lines": ["토리와 예쁜 사자"],
-    "shade": true
+    "lines": [
+      "토리와 예쁜 사자"
+    ],
+    "shade": true,
+    "linesEn": [
+      "Tori and Pretty Lion"
+    ]
   },
   "layers": [
-    { "id": "bg", "src": "bg.jpg", "role": "bg", "z": 0 },
+    {
+      "id": "bg",
+      "src": "bg.jpg",
+      "role": "bg",
+      "z": 0
+    },
     {
       "id": "yeppeuni",
       "pack": "yeppeuni",
       "variant": "dance",
       "role": "char",
       "z": 2,
-      "pos": { "left": 27, "top": 46, "width": 46 },
+      "pos": {
+        "left": 27,
+        "top": 46,
+        "width": 46
+      },
       "alt": "무대에서 춤추는 예쁜이"
     }
-  ]
+  ],
+  "textEn": ""
 }

@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "끝",
   "text": "끝!",
-  "caption": { "align": "end" },
+  "caption": {
+    "align": "end"
+  },
   "blank": false,
   "prev": "p12",
   "next": null,
@@ -14,7 +16,11 @@
       "pack": "tori",
       "role": "char",
       "z": 2,
-      "pos": { "left": 5, "top": 2, "width": 26.4 },
+      "pos": {
+        "left": 5,
+        "top": 2,
+        "width": 26.4
+      },
       "alt": "토리"
     },
     {
@@ -22,7 +28,11 @@
       "pack": "yoni",
       "role": "char",
       "z": 2,
-      "pos": { "left": 36.4, "top": 36, "width": 27.2 },
+      "pos": {
+        "left": 36.4,
+        "top": 36,
+        "width": 27.2
+      },
       "alt": "요니"
     },
     {
@@ -30,8 +40,13 @@
       "pack": "banguli",
       "role": "char",
       "z": 2,
-      "pos": { "left": 68.4, "top": 0, "width": 27.2 },
+      "pos": {
+        "left": 68.4,
+        "top": 0,
+        "width": 27.2
+      },
       "alt": "방울이"
     }
-  ]
+  ],
+  "textEn": "The End!"
 }

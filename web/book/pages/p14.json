@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "은행숲",
   "text": "어느 가을날, 토리가 은행나무 숲을 통통통! 지나가고 있었어요.",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p13",
   "next": "p15",
@@ -79,5 +81,6 @@
         "bounce-walk"
       ]
     }
-  ]
+  ],
+  "textEn": "One autumn day, Tori was going through the ginkgo woods—hop-hop-hop!"
 }

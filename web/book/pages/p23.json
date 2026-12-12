@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "고마워",
   "text": "「요니야, 고마워!」「괜찮아. 우린 친구잖아.」",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "blank": false,
   "prev": "p22",
   "next": "p24",
@@ -61,5 +63,6 @@
         "breathe"
       ]
     }
-  ]
+  ],
+  "textEn": "\"Thank you, Yoni!\" \"It's okay. We're friends.\""
 }

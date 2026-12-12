@@ -1,6 +1,31 @@
 /* 스테이지 크기·앰비언트는 stage.css. 여기선 표지 전용만. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/*
+  표지 부트: 핵심 레이어가 다 준비되기 전엔 장면 숨김 → 한꺼번에 페이드인.
+  (부분부분 뜨는 느낌 방지. 폰 배경색만 잠깐 보임)
+  is-revealing 은 짧은 페이드용 — 메뉴 전환 transition 을 덮지 않게 끝나면 제거.
+*/
+#cover.is-booting > .bg-wrap,
+#cover.is-booting > .horizon-front,
+#cover.is-booting > .ginkgo-leaf,
+#cover.is-booting > .char,
+#cover.is-booting > .title-block,
+#cover.is-booting > .cover-topbar,
+#cover.is-booting > .cover-hints {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+#cover.is-revealing > .bg-wrap,
+#cover.is-revealing > .horizon-front,
+#cover.is-revealing > .ginkgo-leaf,
+#cover.is-revealing > .char,
+#cover.is-revealing > .title-block,
+#cover.is-revealing > .cover-topbar {
+  transition: opacity 0.34s ease !important;
+}
+
 .layer, .part {
   position: absolute;
   pointer-events: none;

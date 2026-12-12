@@ -355,7 +355,8 @@ html.is-standalone .book-audio {
 }
 
 .book-audio-toggle,
-.book-audio-rate {
+.book-audio-rate,
+.book-lang-toggle {
   appearance: none;
   border: 0;
   background: transparent;
@@ -371,6 +372,41 @@ html.is-standalone .book-audio {
 .book-audio-rate:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* 한/영 전환 — 음성 버튼 왼쪽 「가/A」 */
+.book-lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  min-width: 34px;
+  height: 34px;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #7a5a50;
+  border: 1.5px solid transparent;
+}
+.book-lang-toggle .book-lang-ko {
+  color: #e889b0;
+}
+.book-lang-toggle .book-lang-slash {
+  color: #b0a098;
+  font-weight: 500;
+}
+.book-lang-toggle .book-lang-en {
+  color: #8a6a60;
+}
+.book-lang-toggle.is-en .book-lang-ko {
+  color: #8a6a60;
+}
+.book-lang-toggle.is-en .book-lang-en {
+  color: #e889b0;
+}
+.book-lang-toggle:active {
+  transform: scale(0.94);
 }
 
 .book-audio-toggle {

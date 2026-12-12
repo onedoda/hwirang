@@ -3,7 +3,9 @@
   "kind": "scene",
   "title": "향기를 나눠요",
   "text": "요니가 꽃향기를 토리에게 나눠 주었어요. 토리 발에서 향기로운 냄새가 솔솔!",
-  "caption": { "align": "sky" },
+  "caption": {
+    "align": "sky"
+  },
   "tone": "pastel-bloom",
   "blank": false,
   "prev": "p21",
@@ -118,5 +120,6 @@
       ],
       "alt": ""
     }
-  ]
+  ],
+  "textEn": "Yoni shared the flower scent with Tori. A sweet smell rose soft-soft from Tori's feet!"
 }

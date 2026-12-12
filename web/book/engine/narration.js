@@ -54,19 +54,44 @@
   }
 
   /**
+   * Flat `{ src, cues }` or bilingual `{ ko, en }` (+ legacy flat = ko).
+   * @param {any} audio
+   * @param {"ko"|"en"} lang
+   * @returns {{ src: string, cues: Array<{ t: number, page: string }> }|null}
+   */
+  function pickTrack(audio, lang) {
+    if (!audio) return null;
+    const code = lang === "en" ? "en" : "ko";
+    if (audio.ko || audio.en) {
+      const track = audio[code] || audio.ko || null;
+      if (!track || !track.src) return null;
+      return { src: String(track.src), cues: normalizeCues(track.cues) };
+    }
+    if (code === "en") {
+      if (audio.en && audio.en.src) {
+        return { src: String(audio.en.src), cues: normalizeCues(audio.en.cues) };
+      }
+      return null;
+    }
+    if (!audio.src) return null;
+    return { src: String(audio.src), cues: normalizeCues(audio.cues) };
+  }
+
+  /**
    * @param {{
    *   bookBase: string,
-   *   audio?: { src?: string, cues?: Array<{ t: number, page: string }> }|null,
+   *   audio?: any,
+   *   lang?: "ko"|"en",
    *   onPageCue?: (pageId: string) => void,
    *   onAvailability?: (ok: boolean, reason?: string) => void,
    * }} opts
    */
   function create(opts) {
     const prefs = loadPrefs();
-    const cues = normalizeCues(opts.audio && opts.audio.cues);
-    const src = opts.audio && opts.audio.src
-      ? resolveSrc(opts.bookBase, opts.audio.src)
-      : "";
+    let lang = opts.lang === "en" ? "en" : "ko";
+    let track = pickTrack(opts.audio, lang);
+    let cues = track ? track.cues : [];
+    let src = track ? resolveSrc(opts.bookBase, track.src) : "";
 
     /** @type {HTMLAudioElement|null} */
     let audio = null;
@@ -77,6 +102,8 @@
     let destroyed = false;
     /** @type {HTMLElement|null} */
     let root = null;
+    /** @type {string} */
+    let pendingPage = "";
 
     function emitAvailability(ok, reason) {
       available = ok;
@@ -96,6 +123,14 @@
     function cueTimeForPage(pageId) {
       const hit = cues.find((c) => c.page === pageId);
       return hit ? hit.t : null;
+    }
+
+    function tearDownAudio() {
+      if (!audio) return;
+      audio.pause();
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.src = "";
+      audio = null;
     }
 
     function ensureAudio() {
@@ -169,6 +204,7 @@
      */
     function syncToPage(pageId) {
       lastCuePage = pageId || "";
+      pendingPage = pageId || "";
       const el = ensureAudio();
       if (!el || !pageId) return;
       const t = cueTimeForPage(pageId);
@@ -183,6 +219,44 @@
       };
       if (el.readyState >= 1) apply();
       else el.addEventListener("loadedmetadata", apply, { once: true });
+    }
+
+    /**
+     * Switch ko/en track. Keeps play preference; seeks to current page when ready.
+     * @param {"ko"|"en"} nextLang
+     * @param {string} [pageId]
+     */
+    function setLang(nextLang, pageId) {
+      const code = nextLang === "en" ? "en" : "ko";
+      if (code === lang && audio) {
+        if (pageId) syncToPage(pageId);
+        return;
+      }
+      const wasEnabled = prefs.enabled;
+      lang = code;
+      track = pickTrack(opts.audio, lang);
+      cues = track ? track.cues : [];
+      src = track ? resolveSrc(opts.bookBase, track.src) : "";
+      missing = !src;
+      available = false;
+      tearDownAudio();
+      lastCuePage = "";
+      if (pageId) pendingPage = pageId;
+      if (!src) {
+        prefs.enabled = false;
+        savePrefs(prefs);
+        emitAvailability(false, "none");
+        syncUi();
+        return;
+      }
+      ensureAudio();
+      syncUi();
+      if (wasEnabled) {
+        prefs.enabled = true;
+        savePrefs(prefs);
+      }
+      if (pendingPage) syncToPage(pendingPage);
+      else syncUi();
     }
 
     function setEnabled(on) {
@@ -236,17 +310,24 @@
         toggle.setAttribute("aria-pressed", prefs.enabled ? "true" : "false");
         toggle.setAttribute(
           "aria-label",
-          prefs.enabled ? "나레이션 끄기" : "나레이션 켜기"
+          prefs.enabled
+            ? (lang === "en" ? "Turn narration off" : "나레이션 끄기")
+            : (lang === "en" ? "Turn narration on" : "나레이션 켜기")
         );
         toggle.disabled = !src;
       }
       if (rateBtn) {
         rateBtn.textContent = `${prefs.rate}×`;
         rateBtn.disabled = !src;
-        rateBtn.setAttribute("aria-label", `재생 속도 ${prefs.rate}배`);
+        rateBtn.setAttribute(
+          "aria-label",
+          lang === "en" ? `Playback speed ${prefs.rate}x` : `재생 속도 ${prefs.rate}배`
+        );
       }
       if (hint) {
-        hint.textContent = available ? "" : "나레이션 준비 중";
+        if (available) hint.textContent = "";
+        else if (lang === "en") hint.textContent = src ? "Narration coming soon" : "Narration coming soon";
+        else hint.textContent = "나레이션 준비 중";
       }
     }
 
@@ -293,11 +374,7 @@
     function destroy() {
       destroyed = true;
       pause();
-      if (audio) {
-        audio.removeEventListener("timeupdate", onTimeUpdate);
-        audio.src = "";
-        audio = null;
-      }
+      tearDownAudio();
       if (root) {
         root.remove();
         root = null;
@@ -305,8 +382,11 @@
     }
 
     return {
-      cues,
-      src,
+      get cues() { return cues; },
+      get src() { return src; },
+      getLang: () => lang,
+      setLang,
+      pickTrack,
       mountControls,
       syncToPage,
       setEnabled,
@@ -322,5 +402,5 @@
     };
   }
 
-  window.ToriNarration = { create, RATES, STORAGE_KEY };
+  window.ToriNarration = { create, pickTrack, RATES, STORAGE_KEY };
 })();

@@ -3,6 +3,7 @@
   "kind": "scene",
   "title": "장면 제목",
   "text": "아이에게 읽어 줄 한두 문장.",
+  "textEn": "One or two sentences to read aloud in English.",
   "prev": "p01",
   "next": null,
   "assetBase": "./assets/ep1/pXX/",

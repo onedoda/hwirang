@@ -1,6 +1,6 @@
 (() => {
   /* 북·나레이션 자산 버전 — index.html ?v= 와 동일하게 유지 */
-  const CACHE_BUST = "b220";
+  const CACHE_BUST = "b221";
   const STORY_HUB = "/web/story/";
   const COVER_HOME = "/";
   const TURN_MS = 1320;
@@ -1167,22 +1167,11 @@
         phone.style.width = `${Math.round(width)}px`;
         phone.style.height = `${Math.round(height)}px`;
       } else {
-        /*
-          세로·바로가기: 9:16을 뷰포트 안에 맞춤.
-          - 화면이 9:16보다 길면 높이 cover(좌우만 살짝 크롭, 레터박스 없음)
-          - 화면이 더 짧/넓으면 contain(전체가 보이게 — 하단 잘림 방지)
-        */
+        /* 세로·바로가기: 브라우저와 같이 9:16 contain(잘림 없이 전체 표시) */
         const viewW = vw || 360;
         const viewH = vh || 640;
-        let width;
-        let height;
-        if (viewW / viewH <= 9 / 16) {
-          height = viewH;
-          width = (viewH * 9) / 16;
-        } else {
-          width = Math.min(viewW, (viewH * 9) / 16);
-          height = (width * 16) / 9;
-        }
+        const width = Math.min(viewW, (viewH * 9) / 16);
+        const height = (width * 16) / 9;
         phone.style.width = `${Math.max(1, Math.round(width))}px`;
         phone.style.height = `${Math.max(1, Math.round(height))}px`;
       }

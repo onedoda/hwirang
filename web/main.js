@@ -944,17 +944,11 @@
       let h = parseFloat(cs.getPropertyValue("--phone-h"));
       if (!(w >= 80 && h >= 120)) {
         const landscape = vw > vh;
-        const tallPhone = !landscape && vw < 700 && vw / vh <= 10 / 16;
         const maxW = vw >= 1600 ? 720 : vw >= 1280 ? 660 : vw >= 900 || (landscape && vw >= 740) ? 580 : vw;
         const gutter = vw >= 700 || vw / vh >= 10 / 16 ? (vw >= 1280 ? 14 : vw >= 900 || (landscape && vw >= 740) ? 12 : 16) : 0;
-        if (tallPhone) {
-          /* cover: 아래 검은 여백 없이 높이 우선 */
-          w = Math.max(vw, (vh * 9) / 16);
-          h = Math.max(vh, (vw * 16) / 9);
-        } else {
-          w = Math.min(vw - 2 * gutter, ((vh - 2 * gutter) * 9) / 16, maxW);
-          h = (w * 16) / 9;
-        }
+        /* 세로·바로가기 포함: 9:16 contain(브라우저와 동일, 잘림 없음) */
+        w = Math.min(vw - 2 * gutter, ((vh - 2 * gutter) * 9) / 16, maxW);
+        h = (w * 16) / 9;
       }
       phone.style.width = `${Math.max(w, 1)}px`;
       phone.style.height = `${Math.max(h, 1)}px`;

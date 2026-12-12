@@ -62,30 +62,16 @@ body {
 }
 
 /*
-  세로 폰(9:16보다 김): 높이 기준으로 꽉 채움(cover).
-  아래 검은 레터박스 제거 — 좌우는 살짝 잘릴 수 있음.
-  주의: body가 overflow:hidden + place-items:center 이면, 스테이지가
-  뷰포트보다 클 때 safe-center가 start로 떨어져 우측·하단만 잘린다.
-  fixed+translate로 항상 화면 중앙 기준 크롭.
+  세로 폰·바로가기: 브라우저와 동일하게 9:16 contain.
+  (긴 화면을 cover로 채우면 좌우·하단이 잘려 바로가기만 확대되어 보임)
 */
-@media (max-width: 699px) and (max-aspect-ratio: 10 / 16) {
+@media (max-width: 699px) {
   :root {
     --phone-gutter: 0px;
-    --phone-w: max(100vw, calc(var(--vh) * 9 / 16));
-    --phone-h: max(var(--vh), calc(100vw * 16 / 9));
-  }
-
-  .phone {
-    max-width: none;
-    max-height: none;
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
   }
 }
 
-/* 홈화면 바로가기(PWA) — 노치 safe-area(UI만). 스테이지 비율은 유지·cover로 화면 채움 */
+/* 홈화면 바로가기(PWA) — 노치 safe-area(UI만). 스테이지는 9:16 contain 유지 */
 @media (display-mode: standalone), (display-mode: fullscreen) {
   :root {
     --safe-top: env(safe-area-inset-top, 0px);
